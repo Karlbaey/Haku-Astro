@@ -1,0 +1,30 @@
+import { defineCollection, z } from "astro:content";
+import { glob } from "astro/loaders";
+
+const optionalDate = z.preprocess((value) => {
+  if (value === "" || value === null || typeof value === "undefined") {
+    return undefined;
+  }
+  return value;
+}, z.coerce.date().optional());
+
+const articles = defineCollection({
+  loader: glob({ pattern: "**/*.{md,mdx}", base: "./src/content" }),
+  schema: z.object({
+    title: z.string(),
+    pubDate: optionalDate,
+    description: z.string().optional(),
+    updated: optionalDate,
+    author: z.string().optional(),
+    draft: z.boolean().default(false),
+    tags: z.array(z.string()).default([]),
+    permalink: z.string().optional(),
+    pin: z.number().optional(),
+    toc: z.boolean().optional(),
+    lang: z.string().optional(),
+  }),
+});
+
+export const collections = {
+  articles,
+};

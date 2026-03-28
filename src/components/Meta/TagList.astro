@@ -1,0 +1,30 @@
+---
+interface Props {
+  tags?: string[];
+  variant?: "card" | "flow";
+}
+
+const { tags = [], variant = "card" } = Astro.props;
+const normalizedTags = tags
+  .map((tag) => tag.trim())
+  .filter((tag) => tag.length > 0);
+const displayTags = normalizedTags.length > 0 ? normalizedTags : ["未分类"];
+---
+
+{
+  variant === "flow" ? (
+    <ul class="article-tag-list article-tag-list--flow" aria-label="文章标签">
+      {displayTags.map((tag) => (
+        <li>
+          <a href={`/?tag=${encodeURIComponent(tag)}`}>#{tag}</a>
+        </li>
+      ))}
+    </ul>
+  ) : (
+    <ul class="article-tag-list" aria-label="文章标签">
+      {displayTags.map((tag) => (
+        <li>#{tag}</li>
+      ))}
+    </ul>
+  )
+}

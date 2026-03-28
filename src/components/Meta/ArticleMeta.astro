@@ -1,0 +1,45 @@
+---
+import TagList from "./TagList.astro";
+
+interface Props {
+  pubDate?: Date;
+  updated?: Date;
+  author?: string;
+  tags?: string[];
+  variant?: "card" | "flow";
+}
+
+const { pubDate, updated, author = "佚名", tags = [], variant = "card" } = Astro.props;
+
+function formatDateZh(date?: Date): string {
+  if (!date) {
+    return "";
+  }
+
+  return `${date.getFullYear()}年${date.getMonth() + 1}月${date.getDate()}日`;
+}
+
+const pubDateText = formatDateZh(pubDate) || "待补充发布日期";
+const updatedText = formatDateZh(updated);
+---
+
+{
+  variant === "flow" ? (
+    <div class="article-meta article-meta--flow">
+      <p class="article-meta-line">
+        <span>发布于 {pubDateText}</span>
+        {updatedText && <span>更新于 {updatedText}</span>}
+        <span>作者 {author}</span>
+      </p>
+      <TagList tags={tags} variant="flow" />
+    </div>
+  ) : (
+    <div class="article-meta article-meta--card">
+      <p class="article-meta-line">
+        <span>发布于 {pubDateText}</span>
+        {updatedText && <span>更新于 {updatedText}</span>}
+      </p>
+      <TagList tags={tags} />
+    </div>
+  )
+}

@@ -1,0 +1,58 @@
+---
+import "../../styles/global.css";
+import "../../styles/markdown.css";
+import { ClientRouter } from "astro:transitions";
+import { getCollection, render } from "astro:content";
+import ArticleMeta from "../../components/Meta/ArticleMeta.astro";
+import { getArticlePermalink, getArticlePubDate, getArticleUpdatedDate } from "../../lib/articles";
+
+export async function getStaticPaths() {
+  const articles = (await getCollection("articles")).filter((article) => !article.data.draft);
+
+  return articles.map((article) => ({
+    params: { slug: getArticlePermalink(article) },
+    props: { article },
+  }));
+}
+
+const { article } = Astro.props;
+const { Content } = await render(article);
+const title = article.data.title?.trim() || "待补充文章标题";
+const description = article.data.description?.trim() || "";
+const author = article.data.author?.trim() || "佚名";
+const metaDescription = description || title;
+---
+
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="generator" content={Astro.generator} />
+    <title>{title} | Haku</title>
+    <meta name="description" content={metaDescription} />
+    <ClientRouter />
+  </head>
+  <body>
+    <main class="page-main article-main">
+      <a class="article-back-link" href="/">
+        ← 返回首页
+      </a>
+      <header class="article-header">
+        <h1>{title}</h1>
+        <ArticleMeta
+          pubDate={getArticlePubDate(article)}
+          updated={getArticleUpdatedDate(article)}
+          author={author}
+          tags={article.data.tags}
+          variant="flow"
+        />
+        {description && <p class="article-summary">{description}</p>}
+      </header>
+      <article class="markdown">
+        <Content />
+      </article>
+    </main>
+  </body>
+</html>

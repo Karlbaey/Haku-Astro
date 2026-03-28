@@ -1,0 +1,208 @@
+.markdown {
+  margin-top: 2.4rem;
+  font-size: 1.0625rem;
+  line-height: 1.75;
+  font-family: var(--font-body-en), var(--font-body-zh);
+}
+
+@media (max-width: 767px) {
+  .markdown {
+    margin-top: 2rem;
+    font-size: 1rem;
+    line-height: 1.75;
+  }
+}
+
+.markdown > :first-child {
+  margin-top: 0;
+}
+
+.markdown > :last-child {
+  margin-bottom: 0;
+}
+
+.markdown h1,
+.markdown h2,
+.markdown h3,
+.markdown h4,
+.markdown h5,
+.markdown h6 {
+  margin: 1.9rem 0 0.8rem;
+  line-height: 1.35;
+  letter-spacing: 0.02em;
+  color: var(--heading);
+  font-family: var(--font-title);
+}
+
+.markdown h1 {
+  font-size: 1.95rem;
+  font-weight: 700;
+}
+
+.markdown h2 {
+  margin-top: 2rem;
+  margin-bottom: 0.8rem;
+  font-size: 1.8rem;
+  font-weight: 600;
+}
+
+.markdown h3 {
+  margin-top: 1.5rem;
+  margin-bottom: 0.7rem;
+  font-size: 1.4rem;
+  font-weight: 600;
+}
+
+.markdown h4 {
+  font-size: 1.14rem;
+  font-weight: 650;
+}
+
+.markdown p,
+.markdown ul,
+.markdown ol,
+.markdown blockquote,
+.markdown figure,
+.markdown pre,
+.markdown table,
+.markdown details {
+  margin: 1.25em 0;
+}
+
+.markdown p {
+  text-wrap: pretty;
+}
+
+.markdown ul,
+.markdown ol {
+  padding-inline-start: 1.55em;
+}
+
+.markdown li {
+  margin: 0.45em 0;
+  padding-left: 0.1em;
+  line-height: inherit;
+}
+
+.markdown li > ul,
+.markdown li > ol {
+  margin-top: 0.45em;
+}
+
+.markdown blockquote {
+  margin-inline: 0;
+  color: var(--muted);
+  font-style: italic;
+}
+
+.markdown blockquote p {
+  margin: 0.55em 0;
+}
+
+.markdown a {
+  overflow-wrap: anywhere;
+}
+
+.markdown hr {
+  border: 0;
+  height: 2rem;
+  margin: 0;
+}
+
+.markdown img {
+  margin: 1.6rem auto;
+}
+
+.markdown figure {
+  margin-inline: 0;
+}
+
+.markdown figure figcaption {
+  margin-top: 0.6rem;
+  font-size: 0.85rem;
+  line-height: 1.7;
+  color: var(--muted);
+}
+
+.markdown code,
+.markdown kbd,
+.markdown samp {
+  font-family: var(--font-mono);
+}
+
+.markdown :not(pre) > code {
+  background: var(--inline-code-bg);
+  padding: 0.08em 0.35em;
+  font-size: 0.9em;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.markdown pre {
+  margin: 1.3rem 0;
+  background: var(--code-bg);
+  padding: 1rem 1.05rem;
+  overflow: visible;
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+
+.markdown pre code {
+  display: block;
+  padding: 0;
+  background: transparent;
+  white-space: inherit;
+  word-break: inherit;
+  overflow-wrap: inherit;
+  font-size: 0.88rem;
+  line-height: 1.72;
+}
+
+.markdown figure[data-rehype-pretty-code-figure] {
+  margin: 1.6rem 0;
+  padding: 0.85rem 1rem;
+  background: var(--code-bg);
+}
+
+.markdown figure[data-rehype-pretty-code-figure] figcaption {
+  margin: 0 0 0.65rem;
+  color: var(--muted);
+  font-size: 0.82rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.markdown figure[data-rehype-pretty-code-figure] pre {
+  margin: 0;
+  padding: 0;
+  background: transparent;
+}
+
+.markdown figure[data-rehype-pretty-code-figure] pre code {
+  font-size: 0.86rem;
+}
+
+.markdown table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0 0.58rem;
+}
+
+.markdown th,
+.markdown td {
+  text-align: left;
+  padding: 0.22rem 0.58rem 0.22rem 0;
+}
+
+.markdown thead th {
+  color: var(--muted);
+  font-weight: 640;
+}
+
+.markdown kbd {
+  background: var(--inline-code-bg);
+  padding: 0.1em 0.32em;
+  font-size: 0.82em;
+}

@@ -1,0 +1,22 @@
+---
+import type { CollectionEntry } from "astro:content";
+import ArticleMeta from "../Meta/ArticleMeta.astro";
+import { getArticleHref, getArticlePubDate, getArticleUpdatedDate } from "../../lib/articles";
+
+interface Props {
+  article: CollectionEntry<"articles">;
+}
+
+const { article } = Astro.props;
+const title = article.data.title.trim() || "待补充文章标题";
+const description = article.data.description?.trim() || "待补充文章简介";
+const href = getArticleHref(article);
+---
+
+<article class="article-entry">
+  <h2 class="article-title">
+    <a href={href}>{title}</a>
+  </h2>
+  <p class="article-description">{description}</p>
+  <ArticleMeta pubDate={getArticlePubDate(article)} updated={getArticleUpdatedDate(article)} tags={article.data.tags} />
+</article>
