@@ -1,8 +1,8 @@
 ---
-import "../styles/global.css";
-import { ClientRouter } from "astro:transitions";
 import { getCollection } from "astro:content";
 import ArticleCard from "../components/Articles/ArticleCard.astro";
+import Layout from "../layout/Layout.astro";
+import siteConfig from "../config";
 import { getArticlePubDate } from "../lib/articles";
 
 const articles = (await getCollection("articles"))
@@ -13,33 +13,22 @@ const articles = (await getCollection("articles"))
     return bTime - aTime;
   });
 
-const siteTitle = "Haku";
-const siteDescription = "纯文档流博客";
+const siteTitle = siteConfig.title;
+const siteSubtitle = siteConfig.subtitle;
+const siteDescription = siteConfig.description;
 ---
 
-<html lang="zh-CN">
-  <head>
-    <meta charset="utf-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="icon" href="/favicon.ico" />
-    <meta name="viewport" content="width=device-width" />
-    <meta name="generator" content={Astro.generator} />
-    <title>{siteTitle}</title>
-    <meta name="description" content={siteDescription} />
-    <ClientRouter />
-  </head>
-  <body>
-    <main class="page-main home-main">
-      <header class="site-header">
-        <h1 class="site-title">
-          <a href="/">{siteTitle}</a>
-        </h1>
-        <p class="site-subtitle">文章列表</p>
-      </header>
+<Layout title={siteTitle} description={siteDescription} lang={siteConfig.lang}>
+  <main class="page-main home-main">
+    <header class="site-header">
+      <h1 class="site-title">
+        <a href="/">{siteTitle}</a>
+      </h1>
+      <p class="site-subtitle">{siteSubtitle}</p>
+    </header>
 
-      <section class="article-list" aria-label="文章列表">
-        {articles.map((article) => <ArticleCard article={article} />)}
-      </section>
-    </main>
-  </body>
-</html>
+    <section class="article-list" aria-label="文章列表">
+      {articles.map((article) => <ArticleCard article={article} />)}
+    </section>
+  </main>
+</Layout>

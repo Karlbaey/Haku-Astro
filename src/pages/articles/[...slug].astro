@@ -1,9 +1,10 @@
 ---
-import "../../styles/global.css";
 import "../../styles/markdown.css";
-import { ClientRouter } from "astro:transitions";
+import "../../styles/ext.css";
 import { getCollection, render } from "astro:content";
 import ArticleMeta from "../../components/Meta/ArticleMeta.astro";
+import Layout from "../../layout/Layout.astro";
+import siteConfig from "../../config";
 import { getArticlePermalink, getArticlePubDate, getArticleUpdatedDate } from "../../lib/articles";
 
 export async function getStaticPaths() {
@@ -19,40 +20,30 @@ const { article } = Astro.props;
 const { Content } = await render(article);
 const title = article.data.title?.trim() || "待补充文章标题";
 const description = article.data.description?.trim() || "";
-const author = article.data.author?.trim() || "佚名";
+const author = article.data.author?.trim() || siteConfig.author.name;
 const metaDescription = description || title;
+const pageTitle = `${title} | ${siteConfig.title}`;
+const pageLang = article.data.lang?.trim() || siteConfig.lang;
 ---
 
-<html lang="zh-CN">
-  <head>
-    <meta charset="utf-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="icon" href="/favicon.ico" />
-    <meta name="viewport" content="width=device-width" />
-    <meta name="generator" content={Astro.generator} />
-    <title>{title} | Haku</title>
-    <meta name="description" content={metaDescription} />
-    <ClientRouter />
-  </head>
-  <body>
-    <main class="page-main article-main">
-      <a class="article-back-link" href="/">
-        ← 返回首页
-      </a>
-      <header class="article-header">
-        <h1>{title}</h1>
-        <ArticleMeta
-          pubDate={getArticlePubDate(article)}
-          updated={getArticleUpdatedDate(article)}
-          author={author}
-          tags={article.data.tags}
-          variant="flow"
-        />
-        {description && <p class="article-summary">{description}</p>}
-      </header>
-      <article class="markdown">
-        <Content />
-      </article>
-    </main>
-  </body>
-</html>
+<Layout title={pageTitle} description={metaDescription} lang={pageLang}>
+  <main class="page-main article-main">
+    <a class="article-back-link" href="/">
+      ← 返回首页
+    </a>
+    <header class="article-header">
+      <h1>{title}</h1>
+      <ArticleMeta
+        pubDate={getArticlePubDate(article)}
+        updated={getArticleUpdatedDate(article)}
+        author={author}
+        tags={article.data.tags}
+        variant="flow"
+      />
+      {description && <p class="article-summary">{description}</p>}
+    </header>
+    <article class="markdown">
+      <Content />
+    </article>
+  </main>
+</Layout>

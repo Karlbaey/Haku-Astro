@@ -91,6 +91,8 @@
 
 .markdown blockquote {
   margin-inline: 0;
+  padding-inline-start: 1rem;
+  border-inline-start: #6b72804d;
   color: var(--muted);
   font-style: italic;
 }
@@ -100,7 +102,12 @@
 }
 
 .markdown a {
+  color: #7171f8;
   overflow-wrap: anywhere;
+}
+
+.markdown a:hover {
+  color: #9a9afc;
 }
 
 .markdown hr {

@@ -12,7 +12,7 @@
   --accent-soft: #a56759;
   --inline-code-bg: #f0ece9;
   --code-bg: #f3efec;
-  --selection: color-mix(in srgb, #c4826f 28%, transparent);
+  --selection: #c4826f47;
 
   --font-title: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", "Georgia", "Times New Roman", serif;
   --font-body-zh: "Noto Sans SC", "Source Han Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
@@ -32,7 +32,7 @@
     --accent-soft: #e2a99c;
     --inline-code-bg: #1f2937;
     --code-bg: #172033;
-    --selection: color-mix(in srgb, #f2c4b8 30%, transparent);
+    --selection: #f2c4b84d;
   }
 }
 

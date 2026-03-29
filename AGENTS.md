@@ -28,8 +28,7 @@
 - 建议在 `.ts`、`.astro` 和 `.css` 文件中使用两个空格的缩进。
 - 内容文件使用 kebab-case 命名（例如：`my-first-article.md`）。
 - 保持 frontmatter 字段与 `src/content.config.ts` 的 schema 一致（例如，`title`、`pubDate`、`draft`、`tags`）。
-
-目前尚未配置格式化/代码检查工具；请尽量减少更改，并与现有文件保持一致。
+- 所有涉及颜色的变量使用 Hex 编码，除非有默认 CSS 名称（如 transparent），禁止使用 color-mix 等动态生成颜色的函数。
 
 ## 测试指南
 
@@ -44,10 +43,3 @@
 ## 提交和拉取请求指南
 
 当前的提交历史记录使用简短、描述性的提交消息（通常为中文），例如“第一次提交”和“Tailwind CSS 依赖”。请遵循这种风格：每次提交只包含一个重点更改，并附上简洁的摘要。
-
-对于拉取请求，请包含：
-
-1. 更改的内容和原因。
-2. 受影响的路径（例如 `src/content.config.ts`）。
-3. 验证步骤和结果（`pnpm build`，`pnpm astro check`）。
-4. 用户界面可见更改的屏幕截图。
