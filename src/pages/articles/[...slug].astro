@@ -1,8 +1,10 @@
 ---
 import "../../styles/markdown.css";
 import "../../styles/ext.css";
+import "../../styles/toc.css";
 import { getCollection, render } from "astro:content";
 import ArticleMeta from "../../components/Meta/ArticleMeta.astro";
+import ArticleToc from "../../components/Articles/ArticleToc.astro";
 import Layout from "../../layout/Layout.astro";
 import siteConfig from "../../config";
 import { getArticlePermalink, getArticlePubDate, getArticleUpdatedDate } from "../../lib/articles";
@@ -17,13 +19,13 @@ export async function getStaticPaths() {
 }
 
 const { article } = Astro.props;
-const { Content } = await render(article);
+const { Content, headings } = await render(article);
 const title = article.data.title?.trim() || "待补充文章标题";
-const description = article.data.description?.trim() || "";
 const author = article.data.author?.trim() || siteConfig.author.name;
-const metaDescription = description || title;
+const metaDescription = title;
 const pageTitle = `${title} | ${siteConfig.title}`;
 const pageLang = article.data.lang?.trim() || siteConfig.lang;
+const showToc = article.data.toc !== false;
 ---
 
 <Layout title={pageTitle} description={metaDescription} lang={pageLang}>
@@ -40,8 +42,8 @@ const pageLang = article.data.lang?.trim() || siteConfig.lang;
         tags={article.data.tags}
         variant="flow"
       />
-      {description && <p class="article-summary">{description}</p>}
     </header>
+    {showToc && <ArticleToc headings={headings} />}
     <article class="markdown">
       <Content />
     </article>

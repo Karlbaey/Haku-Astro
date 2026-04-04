@@ -1,0 +1,211 @@
+---
+import type { MarkdownHeading } from "astro";
+import TOCIcon from "@/assets/toc.svg";
+
+interface Props {
+  headings: MarkdownHeading[];
+}
+
+const { headings = [] } = Astro.props;
+const tocItems = headings.filter((heading) => heading.depth >= 2 && heading.depth <= 4);
+
+if (!tocItems.length) {
+  return null;
+}
+
+const getIndentClass = (depth: number) => {
+  if (depth === 3) return "ml-4";
+  if (depth === 4) return "ml-8";
+  return "ml-0";
+};
+---
+
+<aside class="article-toc" data-article-toc>
+  <input id="article-toc-toggle" class="article-toc-toggle" type="checkbox" checked />
+
+  <div class="article-toc-head">
+    <h2 class="article-toc-title">目录</h2>
+
+    <label class="article-toc-switch article-toc-switch--text" for="article-toc-toggle">目录</label>
+
+    <label class="article-toc-switch article-toc-switch--icon" for="article-toc-toggle" aria-label="切换目录">
+      <TOCIcon />
+    </label>
+  </div>
+
+  <nav class="article-toc-body" aria-label="文章目录" data-toc-scroll>
+    <ol class="article-toc-list">
+      {
+        tocItems.map((heading) => (
+          <li class:list={["article-toc-item", getIndentClass(heading.depth)]}>
+            <a class="article-toc-link" data-toc-link href={`#${heading.slug}`}>
+              {heading.text}
+            </a>
+          </li>
+        ))
+      }
+    </ol>
+  </nav>
+</aside>
+
+<script>
+  const MEDIA_QUERY = "(min-width: 1536px)";
+  const TOC_SELECTOR = "[data-article-toc]";
+  interface TocLifecycle {
+    cleanup: (() => void) | null;
+    init: () => void;
+    dispose: () => void;
+  }
+  type TocWindow = Window & typeof globalThis & { __hakuTocLifecycle?: TocLifecycle };
+
+  const tocWindow = window as TocWindow;
+
+  function getCurrentTarget(links: HTMLAnchorElement[]): HTMLAnchorElement | null {
+    for (const link of links) {
+      try {
+        if (link.matches(":target-current")) {
+          return link;
+        }
+      } catch {
+        return null;
+      }
+    }
+    return null;
+  }
+
+  function getActiveByScroll(
+    tocEntries: Array<{ link: HTMLAnchorElement; heading: HTMLElement | null }>
+  ): HTMLAnchorElement | null {
+    const offsetTop = 140;
+    let candidate: HTMLAnchorElement | null = null;
+
+    for (const { link, heading } of tocEntries) {
+      if (!heading) {
+        continue;
+      }
+      const rect = heading.getBoundingClientRect();
+      if (rect.top <= offsetTop) {
+        candidate = link;
+      } else {
+        break;
+      }
+    }
+
+    if (candidate) {
+      return candidate;
+    }
+
+    return tocEntries.find((entry) => entry.heading)?.link ?? null;
+  }
+
+  function createTocSync(root: Element): () => void {
+    const scrollContainer = root.querySelector("[data-toc-scroll]");
+    const links = Array.from(root.querySelectorAll<HTMLAnchorElement>("a[data-toc-link]"));
+    const tocEntries = links.map((link) => {
+      const targetId = link.getAttribute("href")?.slice(1) ?? "";
+      return {
+        link,
+        heading: targetId ? document.getElementById(targetId) : null,
+      };
+    });
+
+    if (!(scrollContainer instanceof HTMLElement) || !links.length) {
+      return () => {};
+    }
+
+    const media = window.matchMedia(MEDIA_QUERY);
+    let rafId = 0;
+    let lastActiveLink: HTMLAnchorElement | null = null;
+
+    const renderActive = () => {
+      if (!media.matches) {
+        links.forEach((link) => link.removeAttribute("data-active"));
+        lastActiveLink = null;
+        return;
+      }
+
+      const activeLink = getCurrentTarget(links) ?? getActiveByScroll(tocEntries);
+
+      if (!activeLink) {
+        return;
+      }
+
+      links.forEach((link) => {
+        if (link === activeLink) {
+          link.setAttribute("data-active", "true");
+        } else {
+          link.removeAttribute("data-active");
+        }
+      });
+
+      if (activeLink !== lastActiveLink) {
+        activeLink.scrollIntoView({
+          block: "nearest",
+          inline: "nearest",
+          behavior: "smooth",
+        });
+        lastActiveLink = activeLink;
+      }
+    };
+
+    const scheduleRender = () => {
+      if (rafId) {
+        return;
+      }
+
+      rafId = window.requestAnimationFrame(() => {
+        rafId = 0;
+        renderActive();
+      });
+    };
+
+    const handleMediaChange = () => {
+      scheduleRender();
+    };
+
+    window.addEventListener("scroll", scheduleRender, { passive: true });
+    window.addEventListener("hashchange", scheduleRender);
+    media.addEventListener("change", handleMediaChange);
+
+    scheduleRender();
+
+    return () => {
+      if (rafId) {
+        window.cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+      window.removeEventListener("scroll", scheduleRender);
+      window.removeEventListener("hashchange", scheduleRender);
+      media.removeEventListener("change", handleMediaChange);
+    };
+  }
+
+  if (!tocWindow.__hakuTocLifecycle) {
+    tocWindow.__hakuTocLifecycle = {
+      cleanup: null,
+      init() {
+        this.cleanup?.();
+        const tocRoot = document.querySelector(TOC_SELECTOR);
+        if (!tocRoot) {
+          this.cleanup = null;
+          return;
+        }
+        this.cleanup = createTocSync(tocRoot);
+      },
+      dispose() {
+        this.cleanup?.();
+        this.cleanup = null;
+      },
+    };
+
+    document.addEventListener("astro:page-load", () => {
+      tocWindow.__hakuTocLifecycle?.init();
+    });
+
+    document.addEventListener("astro:before-swap", () => {
+      tocWindow.__hakuTocLifecycle?.dispose();
+    });
+  }
+
+  tocWindow.__hakuTocLifecycle?.init();
+</script>
