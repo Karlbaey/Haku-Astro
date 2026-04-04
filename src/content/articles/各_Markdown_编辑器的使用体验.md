@@ -1,23 +1,27 @@
 ---
 title: 各 Markdown 编辑器的使用体验
 pubDate: 2026-03-20T16:32:07.805Z
-description: ''
-updated: ''
+description: ""
+updated: ""
 tags:
   - Markdown
   - 笔记
 draft: false
 pin: 0
 toc: true
-lang: ''
-permalink: 'markdown-editors-recommend'
+lang: ""
+permalink: "markdown-editors-recommend"
 ---
 
 :::note[前情提要]
 以前写过一篇 Markdown 编辑器推荐（已经删了，换成了这一篇）。因为以前用的图床爆炸了，里面的图片荡然无存。思来想去，换了个更稳的图床，重新写一篇。
 :::
 
-本篇评测采用 Windows Notepad 写成。正经人谁写博客啊。
+本篇评测采用 Notepad4 写成。正经人谁用 Markdown 编辑器写博客啊。
+
+## Notepad4
+
+这不算是一个 Markdown 编辑器，而是一个纯文本编辑器。它并没有传统意义上编辑 Markdown 所需要的所有热键，哪怕是 <kbd>Ctrl</kbd> + <kbd> B </kbd> **加粗**这样的热键都没有。实在是非常的原始。
 
 ## Windows Notepad
 
@@ -25,7 +29,7 @@ permalink: 'markdown-editors-recommend'
 
 嗯，这玩意也可以写 markdown 格式的文本，但是[微软说这东西叫做“轻量化格式”](https://blogs.windows.com/windows-insider/2025/05/30/text-formatting-in-notepad-begin-rolling-out-to-windows-insiders/)。这东西说实话不大好看，但是随时拿出来编辑点东西还是很趁手的。
 
-![Windows Notepad](https://cdn.nodeimage.com/i/MKjq61MC6C84NviYStITPdt5urVfd4VI.webp)
+![Windows Notepad](https://cdn.nodeimage.com/i/NuuyoXS18qzwRrcv0JPKch26xPlompiX.webp)
 
 开大文件（3 MB 左右的纯文本文件）也能顶住，写一写短篇博客还挺过瘾的。
 
@@ -43,7 +47,7 @@ permalink: 'markdown-editors-recommend'
 
 优点很多：快捷键很多，快速插入表格、公式、mermaid 图表，所见即所得，不用手动打 Markdown 格式，有一个非常强大的[插件包](https://github.com/MadMaxChow/VLOOK)，可以集成 PicGo 图床工具，一键式操作非常过瘾。功能强大简直无可挑剔。
 
-缺点也很明显：太贵了，为了一个编辑器花 USD 15（2026 年 3 月 29 日汇率来看大概是 104 人民币）在我看来一点都不值得。
+缺点也很明显：太贵了，为了一个编辑器花 USD 15（2026 年 3 月 29 日汇率来看大概是 104 人民币）在我看来一点都不值得。而且我很讨厌 Electron 构建的软件，虽然确实是让开发者舒心了，但像我一样的低配电脑，浏览器开了几个标签页都费劲，更何况是塞了整个 Chromium 内核和 Node.js 环境的软件呢？哪怕是没有那么多方便的热键可以用，我还是更偏好像 Notepad4 这种纯文本编辑器。
 
 :::tip
 Typora 的破解版满天飞，怕 DMCA 就不在这儿放了。
@@ -55,7 +59,7 @@ Typora 的破解版满天飞，怕 DMCA 就不在这儿放了。
 
 Obsidian 在编辑器里的地位其实很尴尬，在我看来是这样。如果是需要编辑一些零散的 Markdown 文件，那么没有必要安装 Obsidian，因为它的核心是一个又一个的 Vault（相当于只能存 Markdown 文件的仓库）。但是静态博客生成器往往有很多 Markdown 文件以外的东西。所以 Obsidian 只适合构建自己的知识库还有写笔记的人用。
 
-但不写博客，是写不愿意给人看的小东西，又想好好地组织，那么 Obsidian 确实是一个不错的选择。Obsidian 提供云端备份，但是完全没必要买，装个 git 插件搭配 GitHub 私有仓库不比每个月花上那么几美刀强？（其实假如换设备了，重装 git、配置 SSH 还有链接 GitHub 这些东西听着就头大）
+但如果不是写博客，是写不愿意给人看的小东西，又想好好地组织，那么 Obsidian 确实是一个不错的选择。Obsidian 提供云端备份，但是完全没必要买，装个 git 插件搭配 GitHub 私有仓库不比每个月花上那么几美刀强？（其实假如换设备了，重装 git、配置 SSH 还有链接 GitHub 这些东西听着就头大）
 
 这个色调看多了让人想呕吐，也不知道因为什么。
 
@@ -149,7 +153,7 @@ Emacs China 论坛上有一个[讨论](https://emacs-china.org/t/emacs-markdown/
 
 ## 有道云笔记/语雀/飞书/浏览器控制台
 
-在线体验：<https://note.youdao.com> / <https://www.yuque.com/> / <https://www.feishu.cn/> / 
+在线体验：<https://note.youdao.com> / <https://www.yuque.com/> / <https://www.feishu.cn/> /
 
 🙂
 

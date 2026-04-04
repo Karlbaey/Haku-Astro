@@ -1,0 +1,230 @@
+<script is:inline>
+  (() => {
+    const zoomActiveClass = "image-zoom-active";
+    const zoomedClass = "is-zoomed";
+    const markdownSelector = ".markdown";
+    const blockedSelector = "figure[data-rehype-pretty-code-figure]";
+
+    /** @type {HTMLImageElement | null} */
+    let activeImage = null;
+    /** @type {HTMLElement | null} */
+    let activePlaceholder = null;
+    /** @type {string | null} */
+    let previousBodyPaddingRight = null;
+    const isZoomableImage = (node) => {
+      if (!(node instanceof HTMLImageElement)) {
+        return false;
+      }
+
+      if (!node.closest(markdownSelector)) {
+        return false;
+      }
+
+      if (node.closest(blockedSelector)) {
+        return false;
+      }
+
+      return true;
+    };
+
+    const lockBodyScroll = () => {
+      const scrollbarWidth =
+        window.innerWidth - document.documentElement.clientWidth;
+      const bodyStyle = window.getComputedStyle(document.body);
+      const currentPaddingRight = Number.parseFloat(bodyStyle.paddingRight) || 0;
+
+      previousBodyPaddingRight = document.body.style.paddingRight;
+      document.body.style.paddingRight = `${currentPaddingRight + Math.max(0, scrollbarWidth)}px`;
+      document.body.classList.add(zoomActiveClass);
+    };
+
+    const unlockBodyScroll = () => {
+      if (previousBodyPaddingRight === null) {
+        document.body.style.removeProperty("padding-right");
+      } else {
+        document.body.style.paddingRight = previousBodyPaddingRight;
+      }
+      previousBodyPaddingRight = null;
+      document.body.classList.remove(zoomActiveClass);
+    };
+
+    const cleanupZoom = () => {
+      if (activeImage) {
+        activeImage.classList.remove(zoomedClass);
+        activeImage.style.removeProperty("--image-zoom-width");
+        activeImage.style.removeProperty("--image-zoom-height");
+        activeImage = null;
+      }
+
+      if (activePlaceholder) {
+        activePlaceholder.remove();
+        activePlaceholder = null;
+      }
+
+      unlockBodyScroll();
+    };
+
+    const createFlowPlaceholder = (image) => {
+      const rect = image.getBoundingClientRect();
+      if (!rect.width || !rect.height) {
+        return;
+      }
+
+      const styles = window.getComputedStyle(image);
+      const placeholder = document.createElement("span");
+      const display =
+        styles.display === "inline" ? "inline-block" : styles.display;
+
+      placeholder.setAttribute("aria-hidden", "true");
+      placeholder.className = "image-zoom-placeholder";
+      placeholder.style.display = display;
+      placeholder.style.width = `${Math.round(rect.width)}px`;
+      placeholder.style.height = `${Math.round(rect.height)}px`;
+      placeholder.style.marginTop = styles.marginTop;
+      placeholder.style.marginRight = styles.marginRight;
+      placeholder.style.marginBottom = styles.marginBottom;
+      placeholder.style.marginLeft = styles.marginLeft;
+      placeholder.style.verticalAlign = styles.verticalAlign;
+      image.insertAdjacentElement("afterend", placeholder);
+      activePlaceholder = placeholder;
+    };
+
+    const updateZoomSize = (image) => {
+      const viewportWidth = window.innerWidth * 0.92;
+      const viewportHeight = window.innerHeight * 0.92;
+      const naturalWidth = image.naturalWidth || image.width;
+      const naturalHeight = image.naturalHeight || image.height;
+
+      if (!naturalWidth || !naturalHeight) {
+        image.style.removeProperty("--image-zoom-width");
+        image.style.removeProperty("--image-zoom-height");
+        return;
+      }
+
+      const fitScale = Math.min(
+        viewportWidth / naturalWidth,
+        viewportHeight / naturalHeight,
+      );
+      const minimumZoomWidth = Math.min(viewportWidth, 560);
+      const minimumZoomHeight = Math.min(viewportHeight, 360);
+      const preferredScale = Math.max(
+        minimumZoomWidth / naturalWidth,
+        minimumZoomHeight / naturalHeight,
+      );
+      const zoomScale = Math.max(1, Math.min(fitScale, preferredScale));
+
+      image.style.setProperty(
+        "--image-zoom-width",
+        `${Math.round(naturalWidth * zoomScale)}px`,
+      );
+      image.style.setProperty(
+        "--image-zoom-height",
+        `${Math.round(naturalHeight * zoomScale)}px`,
+      );
+    };
+
+    const zoomImage = (image) => {
+      if (activeImage === image) {
+        cleanupZoom();
+        return;
+      }
+
+      cleanupZoom();
+      activeImage = image;
+      createFlowPlaceholder(activeImage);
+      updateZoomSize(activeImage);
+      activeImage.classList.add(zoomedClass);
+      lockBodyScroll();
+    };
+
+    const handleDocumentClick = (event) => {
+      const target = event.target;
+      if (!(target instanceof Element)) {
+        return;
+      }
+
+      const image = target.closest("img");
+      if (isZoomableImage(image)) {
+        event.preventDefault();
+        zoomImage(image);
+        return;
+      }
+
+      if (activeImage) {
+        cleanupZoom();
+      }
+    };
+
+    const handleEscape = (event) => {
+      if (event.key === "Escape") {
+        cleanupZoom();
+      }
+    };
+
+    const handleResize = () => {
+      if (activeImage) {
+        updateZoomSize(activeImage);
+      }
+    };
+
+    const install = () => {
+      document.removeEventListener("click", handleDocumentClick);
+      document.removeEventListener("keydown", handleEscape);
+      window.removeEventListener("resize", handleResize);
+      document.addEventListener("click", handleDocumentClick);
+      document.addEventListener("keydown", handleEscape);
+      window.addEventListener("resize", handleResize);
+    };
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", install, { once: true });
+      return;
+    }
+
+    install();
+  })();
+</script>
+
+<style is:global>
+  body.image-zoom-active {
+    overflow: hidden;
+  }
+
+  body.image-zoom-active::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background: #00000099;
+    z-index: 120;
+  }
+
+  .markdown img {
+    cursor: zoom-in;
+    transition: box-shadow 0.25s ease;
+    position: relative;
+    z-index: 1;
+  }
+
+  .markdown img.is-zoomed {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    max-width: min(92vw, 1500px);
+    max-height: 92vh;
+    width: min(var(--image-zoom-width, 92vw), min(92vw, 1500px));
+    height: min(var(--image-zoom-height, 92vh), 92vh);
+    object-fit: contain;
+    margin: 0;
+    z-index: 130;
+    cursor: zoom-out;
+    box-shadow: 0 24px 52px #0000006b;
+    transition: none;
+  }
+
+  .markdown figure[data-rehype-pretty-code-figure] img {
+    cursor: default;
+    transition: none;
+    transform: none;
+  }
+</style>

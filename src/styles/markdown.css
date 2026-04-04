@@ -92,9 +92,9 @@
 .markdown blockquote {
   margin-inline: 0;
   padding-inline-start: 1rem;
-  border-inline-start: #6b72804d;
+  border-inline-start: 0.2rem solid #6b72804d;
   color: var(--muted);
-  font-style: italic;
+  font-style: normal;
 }
 
 .markdown blockquote p {
@@ -124,11 +124,18 @@
   margin-inline: 0;
 }
 
+.markdown .md-image-figure {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
 .markdown figure figcaption {
   margin-top: 0.6rem;
   font-size: 0.85rem;
   line-height: 1.7;
   color: var(--muted);
+  text-align: center;
 }
 
 .markdown code,

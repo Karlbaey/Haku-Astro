@@ -120,3 +120,123 @@
     background: #3d1a22;
   }
 }
+
+.markdown details {
+  margin: 1.25em 0;
+  background: #f8f9fa;
+  border-radius: 0.5rem;
+  overflow: hidden;
+  transition: background-color 0.2s ease;
+}
+
+.markdown details[open] {
+  background: #eef2f6;
+}
+
+.markdown details > summary {
+  display: block;
+  position: relative;
+  padding: 0.6rem 1rem 0.6rem 2rem;
+  border-radius: 0.5rem 0.5rem 0 0;
+  color: #6c757d;
+  font-size: 0.95rem;
+  line-height: 1.55;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.markdown details > summary::-webkit-details-marker {
+  display: none;
+}
+
+.markdown details > summary::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 0.85rem;
+  width: 0;
+  height: 0;
+  border-top: 0.28rem solid transparent;
+  border-bottom: 0.28rem solid transparent;
+  border-left: 0.4rem solid #6c757d;
+  transform: translateY(-50%) rotate(0deg);
+  transform-origin: 0.12rem 50%;
+  transition: transform 0.22s ease, border-left-color 0.2s ease;
+}
+
+.markdown details[open] > summary::before {
+  transform: translateY(-50%) rotate(90deg);
+}
+
+.markdown details:not([open]) > summary {
+  border-radius: 0.5rem;
+}
+
+.markdown details > summary:hover {
+  background: #e2e6ea;
+}
+
+.markdown details:not([open]) > summary:hover {
+  border-radius: 0.5rem;
+}
+
+.markdown details[open] > summary:hover {
+  border-radius: 0.5rem 0.5rem 0 0;
+}
+
+.markdown details > :not(summary) {
+  margin: 0;
+  padding: 0.15rem 1rem 0.9rem;
+}
+
+.markdown details[open] > :not(summary) {
+  animation: fold-content-in 0.2s ease;
+}
+
+@keyframes fold-content-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.3rem);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 767px) {
+  .markdown details > summary {
+    padding: 0.56rem 0.85rem;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  .markdown details {
+    background: #1f2937;
+  }
+
+  .markdown details[open] {
+    background: #253142;
+  }
+
+  .markdown details > summary {
+    color: #9ca3af;
+  }
+
+  .markdown details > summary::before {
+    border-left-color: #9ca3af;
+  }
+
+  .markdown details > summary:hover {
+    background: #2a3444;
+  }
+
+  .markdown details:not([open]) > summary:hover {
+    border-radius: 0.5rem;
+  }
+
+  .markdown details[open] > summary:hover {
+    border-radius: 0.5rem 0.5rem 0 0;
+  }
+}
