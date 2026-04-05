@@ -482,7 +482,7 @@ export function rehypeMermaid() {
                   <button type="button" class="rounded-md border border-stone-300 bg-stone-50 px-2.5 py-1 text-xs leading-5 text-stone-600 transition-colors duration-150 ease-in hover:border-stone-400 hover:text-stone-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stone-400 dark:border-stone-300 dark:bg-stone-50 dark:text-stone-600 dark:hover:border-stone-400 dark:hover:text-stone-900 dark:focus-visible:outline-stone-400" data-mermaid-reset>重置</button>
                 </div>
               </div>
-              <div class="relative min-h-64 overflow-hidden bg-stone-200 [touch-action:none] [cursor:grab] select-none md:min-h-[clamp(18rem,52vw,30rem)] dark:bg-stone-200" data-mermaid-viewport>
+              <div class="relative min-h-64 overflow-hidden bg-stone-200 touch-none cursor-grab select-none md:min-h-[clamp(18rem,52vw,30rem)] dark:bg-stone-200" data-mermaid-viewport>
                 <div class="absolute left-0 top-0 origin-top-left select-none [&_svg]:block [&_svg]:h-auto [&_svg]:max-w-none [&_svg]:select-none [&_svg]:[shape-rendering:geometricPrecision] [&_svg]:[text-rendering:geometricPrecision] [&_svg]:[-webkit-user-select:none] [&_svg_*]:select-none [&_svg_*]:[-webkit-user-select:none]" data-mermaid-stage>${normalizedSvg}</div>
               </div>
               <pre hidden data-mermaid-source>${escapedSource}</pre>
@@ -498,8 +498,8 @@ export function rehypeMermaid() {
           parent.children[nodeIndex] = createHtmlNode(`
             <figure class="my-6 overflow-hidden rounded-2xl border border-stone-200 bg-stone-50 pb-3 shadow-sm dark:border-stone-800 dark:bg-stone-950">
               <div class="px-[0.9rem] pb-[0.15rem] pt-[0.85rem]">
-                <p class="m-0 font-bold text-[var(--heading)]">Mermaid 图表渲染失败</p>
-                <p class="mt-[0.35rem] whitespace-pre-wrap text-[0.94rem] text-[var(--muted)]">${message}</p>
+                <p class="m-0 font-bold text-(--heading)">Mermaid 图表渲染失败</p>
+                <p class="mt-[0.35rem] whitespace-pre-wrap text-[0.94rem] text-(--muted)">${message}</p>
               </div>
               <details>
                 <summary>查看 Mermaid 源码</summary>

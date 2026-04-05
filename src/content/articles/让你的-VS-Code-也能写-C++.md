@@ -48,7 +48,7 @@ permalink: "to-let-your-vs-code-support-cpp"
 
 接着继续按下 <kbd>F1</kbd> 搜索 `Preferences: Open User Settings (JSON)`。<kbd>Ctrl</kbd>+<kbd>F</kbd> 搜索 `code-runner.executorMap`，如下面所示修改。
 
-```json
+```json title="settings.json"
 "code-runner.executorMap": {
         // 其余省略
         //其他地方不要动！
@@ -59,7 +59,7 @@ permalink: "to-let-your-vs-code-support-cpp"
 
 然后写一个 `hello.cpp` 测试一下。
 
-```cpp
+```cpp title="hello.cpp"
 #include <iostream>
 
 int main() {

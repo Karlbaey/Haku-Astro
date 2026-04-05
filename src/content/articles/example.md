@@ -39,3 +39,7 @@ permalink: "example"
 
 > [!CAUTION]
 > 这是小心一点的块。
+
+```javascript title="_files.js"
+console.log("Hello, world!");
+```

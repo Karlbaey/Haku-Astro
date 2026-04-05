@@ -55,7 +55,7 @@
 
 .admonition-note {
   border-left-color: #4b6bfb;
-  background: #f4f7ff;
+  background: #d9e5ff;
 }
 
 .admonition-tip .admonition-title::before {
@@ -64,7 +64,7 @@
 
 .admonition-tip {
   border-left-color: #15803d;
-  background: #f0f9f3;
+  background: #cbeed8;
 }
 
 .admonition-important .admonition-title::before {
@@ -73,7 +73,7 @@
 
 .admonition-important {
   border-left-color: #7c3aed;
-  background: #f7f3ff;
+  background: #e4d2ff;
 }
 
 .admonition-warning .admonition-title::before {
@@ -82,7 +82,7 @@
 
 .admonition-warning {
   border-left-color: #c2410c;
-  background: #fff6ee;
+  background: #ffd8be;
 }
 
 .admonition-caution .admonition-title::before {
@@ -91,7 +91,7 @@
 
 .admonition-caution {
   border-left-color: #b91c1c;
-  background: #fff3f4;
+  background: #ffcfd5;
 }
 
 @media (prefers-color-scheme: dark) {

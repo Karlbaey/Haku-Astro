@@ -89,7 +89,7 @@
   margin-top: 0.45em;
 }
 
-.markdown blockquote {
+.markdown blockquote:not(.admonition) {
   margin-inline: 0;
   padding-inline-start: 1rem;
   border-inline-start: 0.2rem solid var(--subtle);
@@ -97,7 +97,7 @@
   font-style: normal;
 }
 
-.markdown blockquote p {
+.markdown blockquote:not(.admonition) p {
   margin: 0.55em 0;
 }
 
@@ -175,27 +175,81 @@
 
 .markdown figure[data-rehype-pretty-code-figure] {
   margin: 1.6rem 0;
-  padding: 0.85rem 1rem;
   background: var(--code-bg);
+  overflow: hidden;
 }
 
 .markdown figure[data-rehype-pretty-code-figure] figcaption {
-  margin: 0 0 0.65rem;
-  color: var(--muted);
+  margin: 0;
+  color: #dbe4f0;
   font-size: 0.82rem;
+}
+
+.markdown figure[data-rehype-pretty-code-figure] figcaption[data-rehype-pretty-code-title] {
+  position: relative;
+  padding: 0.7rem 1rem;
+  padding-left: 9rem;
+  padding-right: 9rem;
+  border-bottom: 1px solid #22324d;
+  font-weight: 600;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  text-align: center;
+}
+
+.markdown
+  figure[data-rehype-pretty-code-figure]
+  figcaption[data-rehype-pretty-code-title][data-language]::after {
+  content: attr(data-language);
+  position: absolute;
+  top: 50%;
+  right: 1rem;
+  width: calc(9rem - 2rem);
+  transform: translateY(-50%);
+  overflow: hidden;
+  white-space: nowrap;
+  text-align: center;
+  text-overflow: ellipsis;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #94a3b8;
+  pointer-events: none;
 }
 
 .markdown figure[data-rehype-pretty-code-figure] pre {
   margin: 0;
-  padding: 0;
+  padding: 0.95rem 1rem 1rem;
   background: transparent;
 }
 
 .markdown figure[data-rehype-pretty-code-figure] pre code {
   font-size: 0.86rem;
+}
+
+.markdown figure[data-rehype-pretty-code-figure] pre [data-line] {
+  display: block;
+}
+
+.markdown figure[data-rehype-pretty-code-figure] pre [data-highlighted-line] {
+  background: #1e2b43;
+}
+
+.markdown figure[data-rehype-pretty-code-figure] pre mark[data-highlighted-chars] {
+  background: #c79b3d;
+  color: #fff8d5;
+  border-radius: 0.22rem;
+  padding-inline: 0.15rem;
+}
+
+.markdown figure[data-rehype-pretty-code-figure] pre mark[data-highlighted-chars] > span {
+  color: inherit !important;
+}
+
+.markdown figure[data-rehype-pretty-code-figure] pre [data-line] > span:not([style]) {
+  color: #f8f8f2;
 }
 
 .markdown table {

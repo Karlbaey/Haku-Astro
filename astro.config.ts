@@ -1,10 +1,12 @@
 // @ts-check
 import { defineConfig } from "astro/config";
+import rehypePrettyCode from "rehype-pretty-code";
 import remarkDirective from "remark-directive";
 import remarkMath from "remark-math";
 import rehypeKatex from "rehype-katex";
 
 import tailwindcss from "@tailwindcss/vite";
+import { rehypeImageCaptions } from "./src/plugins/rehype-image-captions.mjs";
 import { rehypeMermaid } from "./src/plugins/rehype-mermaid.mjs";
 import { remarkContainerDirectives } from "./src/plugins/remark-container-directives.mjs";
 
@@ -12,8 +14,20 @@ import { remarkContainerDirectives } from "./src/plugins/remark-container-direct
 export default defineConfig({
   trailingSlash: "always",
   markdown: {
+    syntaxHighlight: false,
     remarkPlugins: [remarkDirective, remarkContainerDirectives, remarkMath],
-    rehypePlugins: [rehypeKatex, rehypeMermaid],
+    rehypePlugins: [
+      rehypeKatex,
+      [
+        rehypePrettyCode,
+        {
+          keepBackground: false,
+          theme: "monokai",
+        },
+      ],
+      rehypeImageCaptions,
+      rehypeMermaid,
+    ],
   },
   vite: {
     plugins: [tailwindcss()],

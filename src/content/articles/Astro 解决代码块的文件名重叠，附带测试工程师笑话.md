@@ -82,7 +82,7 @@ permalink: "solving-a-duplicate-filename-bug-and-a-test-engineer-joke"
 
 然后就是改呗。总之改完的 CSS 长这样。
 
-```css
+```css title="markdown.css"
 .markdown {
   /* 文件名标题栏 (自动生成的 figcaption) */
   figure[data-rehype-pretty-code-figure] figcaption {
