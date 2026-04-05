@@ -25,3 +25,4 @@ pnpm-debug.log*
 
 # custom settings
 .codex
+.superpowers

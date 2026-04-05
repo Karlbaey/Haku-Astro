@@ -14,14 +14,20 @@
   "dependencies": {
     "@tailwindcss/vite": "^4.2.2",
     "astro": "^6.1.1",
+    "katex": "^0.16.44",
+    "mermaid": "^11.14.0",
+    "rehype-katex": "^7.0.1",
+    "rehype-mermaid": "^3.0.0",
     "remark-directive": "^4.0.0",
     "remark-gfm": "^4.0.1",
+    "remark-math": "^6.0.0",
     "tailwindcss": "^4.2.2",
     "unist-util-visit": "^5.1.0"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.8",
     "@types/mdast": "^4.0.4",
+    "jsdom": "^29.0.1",
     "typescript": "^5.9.3"
   }
 }
