@@ -1,9 +1,11 @@
 ---
 import { getCollection } from "astro:content";
 import ArticleCard from "../components/Articles/ArticleCard.astro";
+import SearchOverlay from "../components/Search/SearchOverlay.astro";
 import Layout from "../layout/Layout.astro";
 import siteConfig from "../config";
 import { getArticlePubDate } from "../lib/articles";
+import { createPageSeo } from "../lib/seo";
 
 const articles = (await getCollection("articles"))
   .filter((article) => !article.data.draft)
@@ -16,15 +18,32 @@ const articles = (await getCollection("articles"))
 const siteTitle = siteConfig.title;
 const siteSubtitle = siteConfig.subtitle;
 const siteDescription = siteConfig.description;
+const seo = createPageSeo({
+  title: siteTitle,
+  description: siteDescription,
+  pathname: "/",
+  imagePath: "/og/index.png",
+});
 ---
 
-<Layout title={siteTitle} description={siteDescription} lang={siteConfig.lang}>
+<Layout {...seo} lang={siteConfig.lang}>
   <main class="page-main home-main">
     <header class="site-header">
-      <h1 class="site-title">
-        <a href="/">{siteTitle}</a>
-      </h1>
+      <div class="site-header-top">
+        <h1 class="site-title">
+          <a href="/">{siteTitle}</a>
+        </h1>
+        <SearchOverlay />
+      </div>
       <p class="site-subtitle">{siteSubtitle}</p>
+      <nav class="mt-5" aria-label="站点导航">
+        <a
+          href="/tags/"
+          class="inline-flex items-center text-[1.18rem] font-semibold leading-none tracking-[0.03em] text-[#2f241f] no-underline transition duration-200 hover:text-[#6d4f3d] font-['Noto_Serif_SC','Source_Han_Serif_SC','Songti_SC','STSong','Georgia','Times_New_Roman',serif] dark:text-[#f5f2ee] dark:hover:text-[#d8c4b6]"
+        >
+          所有标签
+        </a>
+      </nav>
     </header>
 
     <section class="article-list" aria-label="文章列表">

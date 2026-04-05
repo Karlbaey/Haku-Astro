@@ -9,14 +9,43 @@ interface Props {
   title: string;
   description?: string;
   lang?: string;
+  canonicalUrl?: string;
+  ogImageUrl?: string;
+  ogType?: "website" | "article";
+  twitterCard?: "summary_large_image";
+  publishedTime?: string;
+  modifiedTime?: string;
+  author?: string;
 }
 
-const { title, description = "", lang = "zh-CN" } = Astro.props;
+const {
+  title,
+  description = "",
+  lang = "zh-CN",
+  canonicalUrl,
+  ogImageUrl,
+  ogType,
+  twitterCard,
+  publishedTime,
+  modifiedTime,
+  author,
+} = Astro.props;
 ---
 
 <html lang={lang}>
   <head>
-    <Head title={title} description={description} />
+    <Head
+      title={title}
+      description={description}
+      lang={lang}
+      canonicalUrl={canonicalUrl}
+      ogImageUrl={ogImageUrl}
+      ogType={ogType}
+      twitterCard={twitterCard}
+      publishedTime={publishedTime}
+      modifiedTime={modifiedTime}
+      author={author}
+    />
     <ClientRouter />
     <slot name="head" />
   </head>

@@ -1,0 +1,63 @@
+---
+import { getCollection } from "astro:content";
+import ArticleCard from "../../components/Articles/ArticleCard.astro";
+import TagDirectory from "../../components/Tags/TagDirectory.astro";
+import Layout from "../../layout/Layout.astro";
+import siteConfig from "../../config";
+import { getArticlePubDate } from "../../lib/articles";
+import { getAllTags, getArticlesByTag, getTagHref } from "../../lib/tags";
+import { createPageSeo } from "../../lib/seo";
+
+export async function getStaticPaths() {
+  const allArticles = await getCollection("articles");
+  const tags = getAllTags(allArticles);
+
+  return tags.map((tag) => ({
+    params: { tag: decodeURIComponent(tag.slug) },
+    props: {
+      tags,
+      tag,
+      articles: getArticlesByTag(allArticles, tag.name).sort((a, b) => {
+        const aTime = getArticlePubDate(a)?.getTime() ?? 0;
+        const bTime = getArticlePubDate(b)?.getTime() ?? 0;
+        return bTime - aTime;
+      }),
+    },
+  }));
+}
+
+const { tags, tag, articles } = Astro.props;
+const pageTitle = `#${tag.name} | 标签 | ${siteConfig.title}`;
+const pageDescription = `${tag.name} 标签下共有 ${tag.count} 篇文章`;
+const seo = createPageSeo({
+  title: pageTitle,
+  description: pageDescription,
+  pathname: getTagHref(tag.name),
+  imagePath: `/og/tags/${tag.slug}.png`,
+});
+---
+
+<Layout {...seo} lang={siteConfig.lang}>
+  <main class="page-main tag-page-main">
+    <a class="article-back-link" href="/">
+      ← 返回首页
+    </a>
+
+    <header class="tag-page-header mb-5">
+      <h1>#{tag.name}</h1>
+      <p class="tag-page-description">
+        共 {tag.count} 篇文章
+      </p>
+    </header>
+
+    <TagDirectory tags={tags} activeTag={tag.name} />
+
+    {articles.length > 0 ? (
+      <section class="article-list" aria-label={`${tag.name} 标签文章列表`}>
+        {articles.map((article) => <ArticleCard article={article} />)}
+      </section>
+    ) : (
+      <p class="empty-state">这个标签下暂时还没有文章。</p>
+    )}
+  </main>
+</Layout>

@@ -1,5 +1,6 @@
 // @ts-check
 import { defineConfig } from "astro/config";
+import partytown from "@astrojs/partytown";
 import rehypePrettyCode from "rehype-pretty-code";
 import remarkDirective from "remark-directive";
 import remarkMath from "remark-math";
@@ -13,6 +14,13 @@ import { remarkContainerDirectives } from "./src/plugins/remark-container-direct
 // https://astro.build/config
 export default defineConfig({
   trailingSlash: "always",
+  integrations: [
+    partytown({
+      config: {
+        forward: ["dataLayer.push"],
+      },
+    }),
+  ],
   markdown: {
     syntaxHighlight: false,
     remarkPlugins: [remarkDirective, remarkContainerDirectives, remarkMath],

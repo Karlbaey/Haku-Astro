@@ -1,0 +1,39 @@
+---
+import { getCollection } from "astro:content";
+import TagDirectory from "../../components/Tags/TagDirectory.astro";
+import Layout from "../../layout/Layout.astro";
+import siteConfig from "../../config";
+import { getAllTags } from "../../lib/tags";
+import { createPageSeo } from "../../lib/seo";
+
+const tags = getAllTags(await getCollection("articles"));
+const pageTitle = `标签 | ${siteConfig.title}`;
+const pageDescription = `${siteConfig.title} 的标签归档`;
+const seo = createPageSeo({
+  title: pageTitle,
+  description: pageDescription,
+  pathname: "/tags/",
+  imagePath: "/og/tags/index.png",
+});
+---
+
+<Layout {...seo} lang={siteConfig.lang}>
+  <main class="page-main tag-page-main">
+    <a class="article-back-link" href="/">
+      ← 返回首页
+    </a>
+
+    <header class="tag-page-header mb-5">
+      <h1>标签</h1>
+      <p class="tag-page-description">
+        共 {tags.length} 个标签
+      </p>
+    </header>
+
+    {tags.length > 0 ? (
+      <TagDirectory tags={tags} />
+    ) : (
+      <p class="empty-state">暂时还没有可浏览的标签。</p>
+    )}
+  </main>
+</Layout>

@@ -1,0 +1,31 @@
+---
+import type { TagSummary } from "../../lib/tags";
+import { getTagHref } from "../../lib/tags";
+
+interface Props {
+  tags: TagSummary[];
+  activeTag?: string;
+}
+
+const { tags, activeTag = "" } = Astro.props;
+---
+
+<ul
+  class="mx-auto flex max-w-170 flex-wrap justify-center gap-x-3 gap-y-2 px-1"
+  aria-label="标签列表"
+>
+  {tags.map((tag) => (
+    <li>
+      <a
+        class:list={[
+          "tag-directory-link inline-flex min-h-10 items-center justify-center rounded-xl border px-4 py-2 text-[0.96rem] leading-none no-underline transition-colors duration-150",
+          activeTag === tag.name && "tag-directory-link--active",
+        ]}
+        href={getTagHref(tag.name)}
+        aria-current={activeTag === tag.name ? "page" : undefined}
+      >
+        <span>#{tag.name}</span>
+      </a>
+    </li>
+  ))}
+</ul>

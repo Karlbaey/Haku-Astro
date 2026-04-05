@@ -4,6 +4,14 @@ export interface SiteConfig {
   description: string;
   lang: string;
   siteUrl: string;
+  analytics?: {
+    googleAnalytics?: {
+      measurementId?: string;
+    };
+    umami?: {
+      websiteId?: string;
+    };
+  };
   author: {
     name: string;
     email?: string;

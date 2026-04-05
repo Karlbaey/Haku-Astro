@@ -1,10 +1,34 @@
 ---
+import siteConfig from "../config";
+
 interface Props {
   title: string;
   description?: string;
+  lang?: string;
+  canonicalUrl?: string;
+  ogImageUrl?: string;
+  ogType?: "website" | "article";
+  twitterCard?: "summary_large_image";
+  publishedTime?: string;
+  modifiedTime?: string;
+  author?: string;
 }
 
-const { title, description = "" } = Astro.props;
+const {
+  title,
+  description = "",
+  lang = siteConfig.lang,
+  canonicalUrl = "",
+  ogImageUrl = "",
+  ogType = "website",
+  twitterCard = "summary_large_image",
+  publishedTime,
+  modifiedTime,
+  author,
+} = Astro.props;
+const googleAnalyticsMeasurementId = siteConfig.analytics?.googleAnalytics?.measurementId?.trim();
+const umamiWebsiteId = siteConfig.analytics?.umami?.websiteId?.trim();
+const ogLocale = lang.replace("-", "_");
 ---
 
 <meta charset="utf-8" />
@@ -12,8 +36,21 @@ const { title, description = "" } = Astro.props;
 <meta name="generator" content={Astro.generator} />
 <title>{title}</title>
 {description && <meta name="description" content={description} />}
+{canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
 <meta property="og:title" content={title} />
 {description && <meta property="og:description" content={description} />}
+<meta property="og:type" content={ogType} />
+{canonicalUrl && <meta property="og:url" content={canonicalUrl} />}
+{ogImageUrl && <meta property="og:image" content={ogImageUrl} />}
+<meta property="og:site_name" content={siteConfig.title} />
+<meta property="og:locale" content={ogLocale} />
+<meta name="twitter:card" content={twitterCard} />
+<meta name="twitter:title" content={title} />
+{description && <meta name="twitter:description" content={description} />}
+{ogImageUrl && <meta name="twitter:image" content={ogImageUrl} />}
+{ogType === "article" && publishedTime && <meta property="article:published_time" content={publishedTime} />}
+{ogType === "article" && modifiedTime && <meta property="article:modified_time" content={modifiedTime} />}
+{ogType === "article" && author && <meta property="article:author" content={author} />}
 
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 <link rel="icon" href="/favicon.ico" />
@@ -25,3 +62,37 @@ const { title, description = "" } = Astro.props;
   rel="stylesheet"
   href="https://fonts.loli.net/css2?family=Noto+Sans+SC:wght@400;500;700&family=Fira+Code:wght@400;500;700&display=swap"
 />
+
+{
+  googleAnalyticsMeasurementId && (
+    <>
+      <script
+        is:inline
+        type="text/partytown"
+        async
+        src={`https://www.googletagmanager.com/gtag/js?id=${googleAnalyticsMeasurementId}`}
+      ></script>
+      <script is:inline type="text/partytown" define:vars={{ googleAnalyticsMeasurementId }}>
+        window.dataLayer = window.dataLayer || [];
+        function gtag() {
+          dataLayer.push(arguments);
+        }
+        gtag("js", new Date());
+        gtag("config", googleAnalyticsMeasurementId);
+      </script>
+    </>
+  )
+}
+
+{
+  umamiWebsiteId && (
+    <script
+      is:inline
+      type="text/partytown"
+      async
+      defer
+      src="https://cloud.umami.is/script.js"
+      data-website-id={umamiWebsiteId}
+    ></script>
+  )
+}

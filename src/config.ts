@@ -19,6 +19,14 @@ export const siteConfig: SiteConfig = {
     excerptLength: 140,
     showReadingTime: true,
   },
+  analytics: {
+    googleAnalytics: {
+      measurementId: "G-BKJ5EF2BLM",
+    },
+    umami: {
+      websiteId: "ba106b2c-6b51-4111-880b-cb4f82a84cd3",
+    },
+  },
 };
 
 export default siteConfig;
