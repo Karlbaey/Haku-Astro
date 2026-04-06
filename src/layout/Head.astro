@@ -37,6 +37,7 @@ const ogLocale = lang.replace("-", "_");
 <title>{title}</title>
 {description && <meta name="description" content={description} />}
 {canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
+<link rel="alternate" type="application/rss+xml" title={`${siteConfig.title} RSS`} href="/rss.xml" />
 <meta property="og:title" content={title} />
 {description && <meta property="og:description" content={description} />}
 <meta property="og:type" content={ogType} />
