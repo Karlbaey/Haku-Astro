@@ -1,5 +1,6 @@
 ---
 import TagList from "./TagList.astro";
+import { formatDateTimeZh } from "../../lib/datetime";
 
 interface Props {
   pubDate?: Date;
@@ -10,17 +11,8 @@ interface Props {
 }
 
 const { pubDate, updated, author = "佚名", tags = [], variant = "card" } = Astro.props;
-
-function formatDateZh(date?: Date): string {
-  if (!date) {
-    return "";
-  }
-
-  return `${date.getFullYear()}年${date.getMonth() + 1}月${date.getDate()}日`;
-}
-
-const pubDateText = formatDateZh(pubDate) || "待补充发布日期";
-const updatedText = formatDateZh(updated);
+const pubDateText = formatDateTimeZh(pubDate) || "待补充发布日期";
+const updatedText = formatDateTimeZh(updated);
 ---
 
 {

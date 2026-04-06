@@ -1,8 +1,8 @@
 ---
 title: "示例文章标题"
-pubDate: 2026-03-28
+pubDate: "2026-03-28T16:56:36+08:00"
 description: "这里是文章简介占位，后续可替换为真实摘要。"
-updated: 2026-03-28
+updated: "2026-03-29T09:18:00+08:00"
 draft: false
 tags:
   - "示例标签"

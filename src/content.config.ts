@@ -1,13 +1,11 @@
 import { defineCollection } from "astro:content";
 import { z } from "astro/zod";
 import { glob } from "astro/loaders";
+import { parseFrontmatterDate } from "./lib/datetime";
 
 const optionalDate = z.preprocess((value) => {
-  if (value === "" || value === null || typeof value === "undefined") {
-    return undefined;
-  }
-  return value;
-}, z.coerce.date().optional());
+  return parseFrontmatterDate(value);
+}, z.date().optional());
 
 const articles = defineCollection({
   loader: glob({ pattern: "**/*.{md,mdx}", base: "./src/content/articles" }),
