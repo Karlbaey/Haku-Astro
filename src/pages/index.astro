@@ -1,4 +1,6 @@
 ---
+import "../styles/global.css";
+import "../styles/tags.css";
 import { getCollection } from "astro:content";
 import ArticleCard from "../components/Articles/ArticleCard.astro";
 import SearchOverlay from "../components/Search/SearchOverlay.astro";
@@ -37,12 +39,20 @@ const seo = createPageSeo({
       </div>
       <p class="site-subtitle">{siteSubtitle}</p>
       <nav class="mt-5" aria-label="站点导航">
-        <a
-          href="/tags/"
-          class="inline-flex items-center text-[1.18rem] font-semibold leading-none tracking-[0.03em] text-[#2f241f] no-underline transition duration-200 hover:text-[#6d4f3d] font-['Noto_Serif_SC','Source_Han_Serif_SC','Songti_SC','STSong','Georgia','Times_New_Roman',serif] dark:text-[#f5f2ee] dark:hover:text-[#d8c4b6]"
-        >
-          所有标签
-        </a>
+        <div class="site-nav-links">
+          <a
+            href="/tags/"
+            class="inline-flex items-center text-[1.18rem] font-semibold leading-none tracking-[0.03em] text-[#2f241f] no-underline transition duration-200 hover:text-[#6d4f3d] font-['Noto_Serif_SC','Source_Han_Serif_SC','Songti_SC','STSong','Georgia','Times_New_Roman',serif] dark:text-[#f5f2ee] dark:hover:text-[#d8c4b6]"
+          >
+            所有标签
+          </a>
+          <a
+            href="/friends/"
+            class="inline-flex items-center text-[1.18rem] font-semibold leading-none tracking-[0.03em] text-[#2f241f] no-underline transition duration-200 hover:text-[#6d4f3d] font-['Noto_Serif_SC','Source_Han_Serif_SC','Songti_SC','STSong','Georgia','Times_New_Roman',serif] dark:text-[#f5f2ee] dark:hover:text-[#d8c4b6]"
+          >
+            友情链接
+          </a>
+        </div>
       </nav>
     </header>
 

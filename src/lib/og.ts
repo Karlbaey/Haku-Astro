@@ -66,31 +66,6 @@ interface ArticleOgOptions {
   modifiedTime?: Date;
 }
 
-function escapeXml(value: string): string {
-  return value
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll("\"", "&quot;")
-    .replaceAll("'", "&apos;");
-}
-
-function splitText(value: string, maxCharsPerLine: number, maxLines: number): string[] {
-  const chars = Array.from(value.trim());
-  const lines: string[] = [];
-
-  while (chars.length > 0 && lines.length < maxLines) {
-    lines.push(chars.splice(0, maxCharsPerLine).join(""));
-  }
-
-  if (chars.length > 0 && lines.length > 0) {
-    const lastLineChars = Array.from(lines.at(-1) ?? "");
-    lines[lines.length - 1] = `${lastLineChars.slice(0, Math.max(0, maxCharsPerLine - 1)).join("")}…`;
-  }
-
-  return lines;
-}
-
 function formatOgDate(publishedTime?: Date, modifiedTime?: Date): string {
   const target = modifiedTime ?? publishedTime;
   if (!target) {

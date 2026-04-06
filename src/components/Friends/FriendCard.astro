@@ -1,0 +1,43 @@
+---
+import type { FriendLink } from "../../types";
+
+interface Props {
+  friend: FriendLink;
+}
+
+const { friend } = Astro.props;
+const hostname = friend.site?.trim() || new URL(friend.url).hostname;
+---
+
+<article class="friend-card">
+  <a class="friend-card-link" href={friend.url} target="_blank" rel="noreferrer">
+    <div class="friend-card-top">
+      {friend.avatar ? (
+        <img
+          class="friend-card-avatar"
+          src={friend.avatar}
+          alt={`${friend.name} 的头像`}
+          loading="lazy"
+          decoding="async"
+        />
+      ) : (
+        <div class="friend-card-avatar friend-card-avatar-fallback" aria-hidden="true">
+          {friend.name.slice(0, 1)}
+        </div>
+      )}
+
+      <div class="friend-card-heading">
+        <h2 class="friend-card-title">{friend.name}</h2>
+        <p class="friend-card-site">{hostname}</p>
+      </div>
+    </div>
+
+    <p class="friend-card-description">{friend.description}</p>
+
+    {friend.tags && friend.tags.length > 0 && (
+      <ul class="friend-card-tags" aria-label={`${friend.name} 的标签`}>
+        {friend.tags.map((tag) => <li>{tag}</li>)}
+      </ul>
+    )}
+  </a>
+</article>

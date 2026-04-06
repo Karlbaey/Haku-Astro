@@ -1,0 +1,180 @@
+---
+import type { CommentsContext } from "../../lib/comments";
+
+interface Props {
+  context: CommentsContext;
+}
+
+const { context } = Astro.props;
+const tabs = context.providers.map((provider) => ({
+  id: provider,
+  label: provider === "giscus" ? "Giscus" : "Waline",
+}));
+---
+
+{
+  context.providers.length > 0 && (
+    <section class="comments-section" data-comments-root>
+      <div class="comments-section-head">
+        <h2>评论</h2>
+        <p>支持两套评论系统，按需切换加载。</p>
+      </div>
+      <div class="comments-tabs" role="tablist" aria-label="评论系统切换">
+        {
+          tabs.map((tab) => (
+            <button
+              class:list={["comments-tab", context.defaultProvider === tab.id && "is-active"]}
+              type="button"
+              role="tab"
+              aria-selected={context.defaultProvider === tab.id ? "true" : "false"}
+              aria-controls={`comments-panel-${tab.id}`}
+              id={`comments-tab-${tab.id}`}
+              data-comments-tab={tab.id}
+            >
+              {tab.label}
+            </button>
+          ))
+        }
+      </div>
+      {
+        tabs.map((tab) => (
+          <section
+            class="comments-panel"
+            role="tabpanel"
+            aria-labelledby={`comments-tab-${tab.id}`}
+            id={`comments-panel-${tab.id}`}
+            hidden={context.defaultProvider !== tab.id}
+            data-comments-panel={tab.id}
+          >
+            <div class:list={[tab.id === "giscus" && "giscus"]} data-comments-mount={tab.id}></div>
+          </section>
+        ))
+      }
+      <script is:inline type="application/json" data-comments-config set:html={JSON.stringify(context)}></script>
+    </section>
+  )
+}
+
+<script is:inline>
+  const GISCUS_SCRIPT_SRC = "https://giscus.app/client.js";
+  const WALINE_MODULE_SRC = "https://unpkg.com/@waline/client@v3/dist/waline.js";
+  let walineInitPromise;
+
+  function applyTabState(root, provider) {
+    const tabs = root.querySelectorAll("[data-comments-tab]");
+    const panels = root.querySelectorAll("[data-comments-panel]");
+
+    tabs.forEach((tab) => {
+      const isActive = tab.dataset.commentsTab === provider;
+      tab.classList.toggle("is-active", isActive);
+      tab.setAttribute("aria-selected", isActive ? "true" : "false");
+    });
+
+    panels.forEach((panel) => {
+      panel.hidden = panel.dataset.commentsPanel !== provider;
+    });
+  }
+
+  function mountGiscus(mount, config) {
+    if (mount.dataset.loaded === "true" || !config.giscus) {
+      return;
+    }
+
+    const script = document.createElement("script");
+    script.src = GISCUS_SCRIPT_SRC;
+    script.async = true;
+    script.crossOrigin = "anonymous";
+    script.setAttribute("data-repo", config.giscus.repo);
+    script.setAttribute("data-repo-id", config.giscus.repoId);
+    script.setAttribute("data-category", config.giscus.category);
+    script.setAttribute("data-category-id", config.giscus.categoryId);
+    script.setAttribute("data-mapping", config.giscus.mapping ?? "pathname");
+    script.setAttribute("data-strict", config.giscus.strict ?? "0");
+    script.setAttribute("data-reactions-enabled", config.giscus.reactionsEnabled ?? "1");
+    script.setAttribute("data-emit-metadata", "0");
+    script.setAttribute("data-input-position", config.giscus.inputPosition ?? "top");
+    script.setAttribute("data-theme", config.giscus.theme ?? "preferred_color_scheme");
+    script.setAttribute("data-lang", config.giscus.lang ?? "zh-CN");
+    script.setAttribute("data-loading", "lazy");
+
+    if (config.giscus.mapping === "title") {
+      script.setAttribute("data-term", config.article.title);
+    }
+
+    if (config.giscus.mapping === "url") {
+      script.setAttribute("data-term", config.article.url);
+    }
+
+    if (config.giscus.mapping === "specific") {
+      script.setAttribute("data-term", config.article.id);
+    }
+
+    mount.append(script);
+    mount.dataset.loaded = "true";
+  }
+
+  async function mountWaline(mount, config) {
+    if (mount.dataset.loaded === "true" || !config.waline) {
+      return;
+    }
+
+    walineInitPromise ??= import(WALINE_MODULE_SRC).then((module) => module.init);
+    const init = await walineInitPromise;
+
+    init({
+      el: mount,
+      serverURL: config.waline.serverUrl,
+      path: config.article.pathname,
+      lang: config.waline.lang ?? "zh-CN",
+      emoji: config.waline.emoji ?? [],
+      requiredMeta: config.waline.requiredMeta ?? ["nick", "mail"],
+      login: config.waline.login ?? "enable",
+      pageSize: config.waline.pageSize ?? 10,
+      commentSorting: config.waline.commentSorting ?? "latest",
+    });
+    mount.dataset.loaded = "true";
+  }
+
+  function setupCommentsTabs() {
+    document.querySelectorAll("[data-comments-root]").forEach((root) => {
+      if (root.dataset.bound === "true") {
+        return;
+      }
+
+      const configScript = root.querySelector("[data-comments-config]");
+      if (!configScript?.textContent) {
+        return;
+      }
+
+      const config = JSON.parse(configScript.textContent);
+      const activate = async (provider) => {
+        applyTabState(root, provider);
+        const mount = root.querySelector(`[data-comments-mount="${provider}"]`);
+        if (!mount) {
+          return;
+        }
+
+        if (provider === "giscus") {
+          mountGiscus(mount, config);
+          return;
+        }
+
+        if (provider === "waline") {
+          await mountWaline(mount, config);
+        }
+      };
+
+      root.querySelectorAll("[data-comments-tab]").forEach((tab) => {
+        tab.addEventListener("click", () => {
+          activate(tab.dataset.commentsTab);
+        });
+      });
+
+      root.dataset.bound = "true";
+      activate(config.defaultProvider);
+    });
+  }
+
+  document.addEventListener("astro:page-load", setupCommentsTabs);
+  setupCommentsTabs();
+</script>

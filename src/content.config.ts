@@ -10,7 +10,7 @@ const optionalDate = z.preprocess((value) => {
 }, z.coerce.date().optional());
 
 const articles = defineCollection({
-  loader: glob({ pattern: "**/*.{md,mdx}", base: "./src/content" }),
+  loader: glob({ pattern: "**/*.{md,mdx}", base: "./src/content/articles" }),
   schema: z.object({
     title: z.string(),
     pubDate: optionalDate,
@@ -26,6 +26,15 @@ const articles = defineCollection({
   }),
 });
 
+const friends = defineCollection({
+  loader: glob({ pattern: "**/*.{md,mdx}", base: "./src/content/friends" }),
+  schema: z.object({
+    title: z.string(),
+    description: z.string().optional(),
+  }),
+});
+
 export const collections = {
   articles,
+  friends,
 };

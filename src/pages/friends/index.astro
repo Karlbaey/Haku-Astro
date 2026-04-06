@@ -1,0 +1,51 @@
+---
+import "../../styles/global.css";
+import "../../styles/friends.css";
+import "../../styles/markdown.css";
+import { getCollection, render } from "astro:content";
+import FriendsApplication from "../../components/Friends/FriendsApplication.astro";
+import FriendCard from "../../components/Friends/FriendCard.astro";
+import { friendLinks } from "../../content/friends/links";
+import siteConfig from "../../config";
+import Layout from "../../layout/Layout.astro";
+import { createPageSeo } from "../../lib/seo";
+
+const friendsEntries = await getCollection("friends");
+const friendsPage = friendsEntries.find((entry) => entry.id === "index.md") || friendsEntries[0];
+
+if (!friendsPage) {
+  throw new Error("Missing friends content entry.");
+}
+
+const { Content } = await render(friendsPage);
+const pageTitle = `${friendsPage.data.title} | ${siteConfig.title}`;
+const seo = createPageSeo({
+  title: pageTitle,
+  description: friendsPage.data.description || siteConfig.description,
+  pathname: "/friends/",
+  imagePath: "/og/index.png",
+});
+---
+
+<Layout {...seo} lang={siteConfig.lang}>
+  <main class="page-main friends-main">
+    <a class="article-back-link" href="/">
+      ← 返回首页
+    </a>
+
+    <header class="friends-header">
+      <h1 class="site-title">{friendsPage.data.title}</h1>
+      {friendsPage.data.description && <p class="site-subtitle friends-subtitle">{friendsPage.data.description}</p>}
+    </header>
+
+    <section class="markdown friends-lead">
+      <Content />
+    </section>
+
+    {siteConfig.friendsApplication && <FriendsApplication config={siteConfig.friendsApplication} />}
+
+    <section class="friends-grid" aria-label="友情链接卡片">
+      {friendLinks.map((friend) => <FriendCard friend={friend} />)}
+    </section>
+  </main>
+</Layout>

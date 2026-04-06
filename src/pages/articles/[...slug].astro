@@ -1,13 +1,18 @@
 ---
+import "../../styles/global.css";
+import "../../styles/tags.css";
 import "../../styles/markdown.css";
 import "../../styles/ext.css";
 import "../../styles/toc.css";
+import "../../styles/comments.css";
 import "katex/dist/katex.min.css";
 import { getCollection, render } from "astro:content";
+import CommentsTabs from "../../components/Articles/CommentsTabs.astro";
 import ArticleMeta from "../../components/Meta/ArticleMeta.astro";
 import ArticleToc from "../../components/Articles/ArticleToc.astro";
 import Layout from "../../layout/Layout.astro";
 import siteConfig from "../../config";
+import { createCommentsContext } from "../../lib/comments";
 import { getArticleHref, getArticlePermalink, getArticlePubDate, getArticleUpdatedDate } from "../../lib/articles";
 import { getArticleDescription } from "../../lib/description";
 import { articleOgPath, createPageSeo } from "../../lib/seo";
@@ -33,10 +38,18 @@ const searchDescription = getArticleDescription(article);
 const searchTags = article.data.tags.join(", ");
 const publishedTime = getArticlePubDate(article)?.toISOString();
 const modifiedTime = getArticleUpdatedDate(article)?.toISOString();
+const articlePath = getArticleHref(article);
+const commentsContext = siteConfig.comments
+  ? createCommentsContext(siteConfig.comments, {
+      title,
+      pathname: articlePath,
+      url: new URL(articlePath, siteConfig.siteUrl).toString(),
+    })
+  : undefined;
 const seo = createPageSeo({
   title: pageTitle,
   description: metaDescription,
-  pathname: getArticleHref(article),
+  pathname: articlePath,
   imagePath: articleOgPath(getArticlePermalink(article)),
   type: "article",
   author,
@@ -46,6 +59,9 @@ const seo = createPageSeo({
 ---
 
 <Layout {...seo} lang={pageLang}>
+  {commentsContext?.providers.includes("waline") && (
+    <link slot="head" rel="stylesheet" href="https://unpkg.com/@waline/client@v3/dist/waline.css" />
+  )}
   <main class="page-main article-main" data-pagefind-body>
     <a class="article-back-link" href="/">
       ← 返回首页
@@ -74,5 +90,6 @@ const seo = createPageSeo({
     <article class="markdown">
       <Content />
     </article>
+    {commentsContext && <CommentsTabs context={commentsContext} />}
   </main>
 </Layout>
