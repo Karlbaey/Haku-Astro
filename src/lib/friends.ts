@@ -27,7 +27,7 @@ export interface FriendApplicationInput {
 export function normalizeTags(tags?: string | string[]): string[] {
   if (Array.isArray(tags)) {
     const normalized = tags.map((tag) => tag.trim()).filter(Boolean);
-    return normalized.length > 0 ? normalized : ["随笔"];
+    return normalized.length > 0 ? normalized : ["博客"];
   }
 
   const normalized = `${tags ?? ""}`
@@ -35,7 +35,7 @@ export function normalizeTags(tags?: string | string[]): string[] {
     .map((tag) => tag.trim())
     .filter(Boolean);
 
-  return normalized.length > 0 ? normalized : ["随笔"];
+  return normalized.length > 0 ? normalized : ["博客"];
 }
 
 export function normalizeFriendApplication(input: FriendApplicationInput): FriendLink {
@@ -53,7 +53,7 @@ export function buildFriendIssueBody(config: FriendsApplicationConfig, input: Fr
   const normalized = normalizeFriendApplication(input);
   const fieldValues: Record<string, string> = {
     ...normalized,
-    tags: (normalized.tags ?? ["随笔"]).join("、"),
+    tags: (normalized.tags ?? ["博客"]).join("、"),
   };
   const codeBlock = [
     "  {",
@@ -62,7 +62,7 @@ export function buildFriendIssueBody(config: FriendsApplicationConfig, input: Fr
     `    description: "${escapeString(normalized.description)}",`,
     `    site: "${escapeString(normalized.site)}",`,
     `    avatar: "${escapeString(normalized.avatar)}",`,
-    `    tags: [${(normalized.tags ?? ["随笔"]).map((tag) => `"${escapeString(tag)}"`).join(", ")}],`,
+    `    tags: [${(normalized.tags ?? ["博客"]).map((tag) => `"${escapeString(tag)}"`).join(", ")}],`,
     "  },",
   ].join("\n");
 

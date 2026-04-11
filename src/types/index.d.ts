@@ -17,6 +17,10 @@ export interface SiteConfig {
     submitLabel: string;
     cancelLabel: string;
   };
+  copyright?: {
+    enabled?: boolean;
+    license: "cc-by-nc-sa-4.0";
+  };
   analytics?: {
     googleAnalytics?: {
       measurementId?: string;

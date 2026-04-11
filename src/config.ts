@@ -6,6 +6,15 @@ export const siteConfig: SiteConfig = {
   description: "卡尔白的纸箱📦",
   lang: "zh-CN",
   siteUrl: "https://re.karlbaey.top",
+  copyright: {
+    enabled: true,
+    license: "cc-by-nc-sa-4.0",
+    // Future ideas:
+    // license: "cc-by-4.0",
+    // license: "cc-by-sa-4.0",
+    // license: "cc0-1.0",
+    // license: "copyleft",
+  },
   friendsApplication: {
     github: {
       owner: "Karlbaey",

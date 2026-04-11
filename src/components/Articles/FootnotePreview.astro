@@ -1,0 +1,687 @@
+<script is:inline>
+  (() => {
+    const articleSelector = ".markdown";
+    const refSelector = `${articleSelector} a[data-footnote-ref]`;
+    const desktopMediaQuery = "(hover: hover) and (pointer: fine)";
+    const mobileOpenClass = "footnote-preview-mobile-open";
+    const hideDelay = 140;
+    const mobileCloseDuration = 280;
+    const lifecycleKey = "__hakuFootnotePreviewLifecycle";
+    const win = window;
+
+    /**
+     * @typedef {{
+     *   cleanup: (() => void) | null;
+     *   layer: HTMLDivElement | null;
+     *   overlay: HTMLButtonElement | null;
+     *   card: HTMLDivElement | null;
+     *   label: HTMLSpanElement | null;
+     *   content: HTMLDivElement | null;
+     *   closeButton: HTMLButtonElement | null;
+     *   activeRef: HTMLAnchorElement | null;
+     *   hideTimer: number;
+     *   closeTimer: number;
+     * }} FootnotePreviewLifecycle
+     */
+
+    /** @type {FootnotePreviewLifecycle} */
+    const lifecycle = win[lifecycleKey] ?? {
+      cleanup: null,
+      layer: null,
+      overlay: null,
+      card: null,
+      label: null,
+      content: null,
+      closeButton: null,
+      activeRef: null,
+      hideTimer: 0,
+      closeTimer: 0,
+    };
+
+    win[lifecycleKey] = lifecycle;
+
+    const clearHideTimer = () => {
+      if (!lifecycle.hideTimer) {
+        return;
+      }
+
+      window.clearTimeout(lifecycle.hideTimer);
+      lifecycle.hideTimer = 0;
+    };
+
+    const clearCloseTimer = () => {
+      if (!lifecycle.closeTimer) {
+        return;
+      }
+
+      window.clearTimeout(lifecycle.closeTimer);
+      lifecycle.closeTimer = 0;
+    };
+
+    const getFootnoteItem = (ref) => {
+      const href = ref.getAttribute("href");
+      if (!href?.startsWith("#")) {
+        return null;
+      }
+
+      const item = document.getElementById(decodeURIComponent(href.slice(1)));
+      return item instanceof HTMLLIElement ? item : null;
+    };
+
+    const ensureUi = () => {
+      if (lifecycle.layer) {
+        return;
+      }
+
+      const layer = document.createElement("div");
+      layer.className = "footnote-preview-layer";
+      layer.hidden = true;
+      layer.innerHTML = `
+        <button class="footnote-preview-overlay" type="button" aria-label="关闭脚注预览"></button>
+        <div class="footnote-preview-card" role="tooltip" aria-hidden="true">
+          <div class="footnote-preview-header">
+            <span class="footnote-preview-label"></span>
+            <button class="footnote-preview-close" type="button" aria-label="关闭脚注预览">关闭</button>
+          </div>
+          <div class="footnote-preview-content"></div>
+        </div>
+      `;
+
+      document.body.append(layer);
+      lifecycle.layer = layer;
+      lifecycle.overlay = layer.querySelector(".footnote-preview-overlay");
+      lifecycle.card = layer.querySelector(".footnote-preview-card");
+      lifecycle.label = layer.querySelector(".footnote-preview-label");
+      lifecycle.content = layer.querySelector(".footnote-preview-content");
+      lifecycle.closeButton = layer.querySelector(".footnote-preview-close");
+    };
+
+    const destroyUi = () => {
+      lifecycle.layer?.remove();
+      lifecycle.layer = null;
+      lifecycle.overlay = null;
+      lifecycle.card = null;
+      lifecycle.label = null;
+      lifecycle.content = null;
+      lifecycle.closeButton = null;
+    };
+
+    const closePreview = ({ restoreFocus = false } = {}) => {
+      clearHideTimer();
+      clearCloseTimer();
+
+      if (lifecycle.activeRef) {
+        lifecycle.activeRef.removeAttribute("data-footnote-preview-active");
+        lifecycle.activeRef.setAttribute("aria-expanded", "false");
+
+        if (restoreFocus) {
+          lifecycle.activeRef.focus();
+        }
+      }
+
+      lifecycle.activeRef = null;
+      document.body.classList.remove(mobileOpenClass);
+
+      if (lifecycle.layer) {
+        const isMobile = lifecycle.layer.dataset.mode === "mobile";
+        lifecycle.layer.dataset.open = "false";
+
+        if (isMobile) {
+          lifecycle.closeTimer = window.setTimeout(() => {
+            if (lifecycle.layer?.dataset.open === "true") {
+              return;
+            }
+
+            if (lifecycle.layer) {
+              lifecycle.layer.hidden = true;
+            }
+
+            lifecycle.closeTimer = 0;
+          }, mobileCloseDuration);
+        } else {
+          lifecycle.layer.hidden = true;
+        }
+      }
+
+      if (lifecycle.card) {
+        lifecycle.card.setAttribute("aria-hidden", "true");
+        lifecycle.card.setAttribute("role", "tooltip");
+        lifecycle.card.removeAttribute("aria-modal");
+        lifecycle.card.removeAttribute("style");
+      }
+    };
+
+    const scheduleClose = () => {
+      clearHideTimer();
+      lifecycle.hideTimer = window.setTimeout(() => {
+        closePreview();
+      }, hideDelay);
+    };
+
+    const syncContent = (ref, footnoteItem) => {
+      ensureUi();
+
+      if (!lifecycle.content || !lifecycle.label) {
+        return false;
+      }
+
+      const clone = footnoteItem.cloneNode(true);
+      if (!(clone instanceof HTMLLIElement)) {
+        return false;
+      }
+
+      clone.removeAttribute("id");
+      clone.querySelectorAll("[id]").forEach((node) => {
+        node.removeAttribute("id");
+      });
+      clone.querySelectorAll("[data-footnote-backref]").forEach((node) => {
+        node.remove();
+      });
+
+      const nodes = Array.from(clone.childNodes).filter((node) => {
+        return node.nodeType !== Node.TEXT_NODE || node.textContent?.trim();
+      });
+
+      lifecycle.content.replaceChildren();
+      nodes.forEach((node) => {
+        lifecycle.content?.append(node);
+      });
+
+      lifecycle.label.textContent = `脚注 ${ref.textContent?.trim() || "预览"}`;
+      return nodes.length > 0;
+    };
+
+    const positionDesktopCard = (ref) => {
+      if (!lifecycle.layer || !lifecycle.card) {
+        return;
+      }
+
+      const gap = 12;
+      const viewportPadding = 16;
+      const referenceRect = ref.getBoundingClientRect();
+      const cardRect = lifecycle.card.getBoundingClientRect();
+      const cardWidth = cardRect.width;
+      const cardHeight = cardRect.height;
+      let left = referenceRect.left + referenceRect.width / 2 - cardWidth / 2;
+
+      left = Math.min(
+        Math.max(viewportPadding, left),
+        window.innerWidth - cardWidth - viewportPadding,
+      );
+
+      const spaceBelow = window.innerHeight - referenceRect.bottom - viewportPadding;
+      const shouldPlaceAbove = spaceBelow < cardHeight + gap && referenceRect.top > spaceBelow;
+      let top = shouldPlaceAbove
+        ? referenceRect.top - cardHeight - gap
+        : referenceRect.bottom + gap;
+
+      top = Math.min(
+        Math.max(viewportPadding, top),
+        window.innerHeight - cardHeight - viewportPadding,
+      );
+
+      lifecycle.layer.dataset.mode = "desktop";
+      lifecycle.card.style.left = `${Math.round(left)}px`;
+      lifecycle.card.style.top = `${Math.round(top)}px`;
+    };
+
+    const openPreview = (ref, footnoteItem, mode) => {
+      ensureUi();
+
+      if (!syncContent(ref, footnoteItem) || !lifecycle.layer || !lifecycle.card) {
+        return;
+      }
+
+      clearHideTimer();
+      clearCloseTimer();
+
+      if (lifecycle.activeRef && lifecycle.activeRef !== ref) {
+        lifecycle.activeRef.removeAttribute("data-footnote-preview-active");
+        lifecycle.activeRef.setAttribute("aria-expanded", "false");
+      }
+
+      lifecycle.activeRef = ref;
+      ref.setAttribute("data-footnote-preview-active", "true");
+      ref.setAttribute("aria-expanded", "true");
+      lifecycle.layer.hidden = false;
+      lifecycle.layer.dataset.open = "true";
+      lifecycle.layer.dataset.mode = mode;
+      lifecycle.card.setAttribute("aria-hidden", "false");
+
+      if (mode === "mobile") {
+        document.body.classList.add(mobileOpenClass);
+        lifecycle.card.setAttribute("role", "dialog");
+        lifecycle.card.setAttribute("aria-modal", "true");
+        lifecycle.card.removeAttribute("style");
+        return;
+      }
+
+      document.body.classList.remove(mobileOpenClass);
+      lifecycle.card.setAttribute("role", "tooltip");
+      lifecycle.card.removeAttribute("aria-modal");
+      positionDesktopCard(ref);
+    };
+
+    lifecycle.init = () => {
+      lifecycle.cleanup?.();
+
+      const refs = Array.from(document.querySelectorAll(refSelector)).filter((node) => {
+        return node instanceof HTMLAnchorElement && getFootnoteItem(node);
+      });
+
+      if (!refs.length) {
+        lifecycle.cleanup = null;
+        destroyUi();
+        return;
+      }
+
+      ensureUi();
+
+      const desktopMedia = window.matchMedia(desktopMediaQuery);
+      const controller = new AbortController();
+      const { signal } = controller;
+
+      const handlePointerDown = (event) => {
+        if (!lifecycle.layer || lifecycle.layer.hidden) {
+          return;
+        }
+
+        const target = event.target;
+        if (!(target instanceof Node)) {
+          return;
+        }
+
+        if (lifecycle.card?.contains(target) || lifecycle.activeRef?.contains(target)) {
+          return;
+        }
+
+        closePreview();
+      };
+
+      const handleViewportChange = () => {
+        if (!desktopMedia.matches || !lifecycle.activeRef || lifecycle.layer?.hidden) {
+          return;
+        }
+
+        positionDesktopCard(lifecycle.activeRef);
+      };
+
+      const handleMediaChange = () => {
+        closePreview();
+      };
+
+      const handleKeyDown = (event) => {
+        if (event.key === "Escape") {
+          closePreview({ restoreFocus: desktopMedia.matches === false });
+        }
+      };
+
+      lifecycle.overlay?.addEventListener(
+        "click",
+        () => {
+          closePreview({ restoreFocus: true });
+        },
+        { signal },
+      );
+
+      lifecycle.closeButton?.addEventListener(
+        "click",
+        () => {
+          closePreview({ restoreFocus: true });
+        },
+        { signal },
+      );
+
+      lifecycle.card?.addEventListener(
+        "mouseenter",
+        () => {
+          if (desktopMedia.matches) {
+            clearHideTimer();
+          }
+        },
+        { signal },
+      );
+
+      lifecycle.card?.addEventListener(
+        "mouseleave",
+        () => {
+          if (desktopMedia.matches) {
+            scheduleClose();
+          }
+        },
+        { signal },
+      );
+
+      refs.forEach((ref) => {
+        ref.setAttribute("aria-haspopup", "dialog");
+        ref.setAttribute("aria-expanded", "false");
+        const footnoteItem = getFootnoteItem(ref);
+
+        if (!footnoteItem) {
+          return;
+        }
+
+        ref.addEventListener(
+          "mouseenter",
+          () => {
+            if (desktopMedia.matches) {
+              openPreview(ref, footnoteItem, "desktop");
+            }
+          },
+          { signal },
+        );
+
+        ref.addEventListener(
+          "mouseleave",
+          () => {
+            if (desktopMedia.matches) {
+              scheduleClose();
+            }
+          },
+          { signal },
+        );
+
+        ref.addEventListener(
+          "focus",
+          () => {
+            if (desktopMedia.matches) {
+              openPreview(ref, footnoteItem, "desktop");
+            }
+          },
+          { signal },
+        );
+
+        ref.addEventListener(
+          "blur",
+          () => {
+            if (desktopMedia.matches) {
+              scheduleClose();
+            }
+          },
+          { signal },
+        );
+
+        ref.addEventListener(
+          "click",
+          (event) => {
+            if (desktopMedia.matches) {
+              return;
+            }
+
+            event.preventDefault();
+
+            if (lifecycle.activeRef === ref && lifecycle.layer?.dataset.mode === "mobile" && lifecycle.layer.dataset.open === "true") {
+              closePreview();
+              return;
+            }
+
+            openPreview(ref, footnoteItem, "mobile");
+          },
+          { signal },
+        );
+      });
+
+      document.addEventListener("pointerdown", handlePointerDown, { signal });
+      document.addEventListener("keydown", handleKeyDown, { signal });
+      window.addEventListener("resize", handleViewportChange, { signal });
+      window.addEventListener("scroll", handleViewportChange, {
+        signal,
+        passive: true,
+      });
+      desktopMedia.addEventListener("change", handleMediaChange, { signal });
+
+      lifecycle.cleanup = () => {
+        clearHideTimer();
+        controller.abort();
+        closePreview();
+        destroyUi();
+        lifecycle.cleanup = null;
+      };
+    };
+
+    lifecycle.dispose = () => {
+      lifecycle.cleanup?.();
+    };
+
+    if (!lifecycle.bound) {
+      document.addEventListener("astro:page-load", () => {
+        lifecycle.init();
+      });
+      document.addEventListener("astro:before-swap", () => {
+        lifecycle.dispose();
+      });
+      lifecycle.bound = true;
+    }
+
+    lifecycle.init();
+  })();
+</script>
+
+<style is:global>
+  body.footnote-preview-mobile-open {
+    overflow: hidden;
+  }
+
+  .markdown a[data-footnote-ref] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.2em;
+    padding: 0 0.18em;
+    border-radius: 999px;
+    line-height: 1.1;
+    text-decoration: none;
+    transition:
+      background-color 160ms ease,
+      color 160ms ease,
+      box-shadow 160ms ease;
+  }
+
+  .markdown a[data-footnote-ref]:hover,
+  .markdown a[data-footnote-ref]:focus-visible,
+  .markdown a[data-footnote-ref][data-footnote-preview-active="true"] {
+    background: #e7eef8;
+    box-shadow: 0 0 0 1px #c3d1e7;
+  }
+
+  .footnote-preview-layer {
+    position: fixed;
+    inset: 0;
+    z-index: 140;
+    pointer-events: none;
+  }
+
+  .footnote-preview-overlay {
+    appearance: none;
+    position: absolute;
+    inset: 0;
+    border: 0;
+    background: #10182659;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 180ms ease;
+  }
+
+  .footnote-preview-card {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: min(22rem, calc(100vw - 2rem));
+    max-height: min(23rem, calc(100vh - 2rem));
+    padding: 0.9rem 1rem 1rem;
+    border: 1px solid #d8d3cf;
+    border-radius: 0.95rem;
+    background: #f8f4f1;
+    color: var(--text);
+    box-shadow:
+      0 18px 40px #1018281f,
+      0 6px 14px #10182814;
+    overflow: auto;
+    pointer-events: auto;
+    opacity: 0;
+    transform: translateY(0.4rem) scale(0.98);
+    transition:
+      opacity 180ms ease,
+      transform 180ms ease;
+  }
+
+  .footnote-preview-layer[data-open="true"][data-mode="desktop"] .footnote-preview-card {
+    opacity: 1;
+    transform: none;
+  }
+
+  .footnote-preview-layer[data-open="true"][data-mode="mobile"] .footnote-preview-overlay {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .footnote-preview-layer[data-mode="mobile"] .footnote-preview-card {
+    left: 50%;
+    top: auto;
+    bottom: 0;
+    width: min(34rem, calc(100vw - 1rem));
+    max-height: min(62vh, 32rem);
+    padding-top: 1rem;
+    padding-bottom: calc(1rem + env(safe-area-inset-bottom));
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+    border-top-left-radius: 1.1rem;
+    border-top-right-radius: 1.1rem;
+    transform: translate(-50%, calc(100% + env(safe-area-inset-bottom)));
+    transition:
+      opacity 220ms ease,
+      transform 280ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    will-change: transform, opacity;
+  }
+
+  .footnote-preview-layer[data-open="true"][data-mode="mobile"] .footnote-preview-card {
+    animation: footnote-preview-sheet-in 280ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+
+  .footnote-preview-layer[data-open="false"][data-mode="mobile"] .footnote-preview-card {
+    opacity: 0;
+    transform: translate(-50%, calc(100% + env(safe-area-inset-bottom)));
+  }
+
+  .footnote-preview-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.8rem;
+    margin-bottom: 0.7rem;
+  }
+
+  .footnote-preview-label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .footnote-preview-close {
+    appearance: none;
+    display: none;
+    border: 0;
+    background: transparent;
+    padding: 0;
+    color: var(--accent);
+    font: inherit;
+    font-size: 0.9rem;
+    line-height: 1;
+  }
+
+  .footnote-preview-content {
+    font-size: 0.95rem;
+    line-height: 1.72;
+  }
+
+  .footnote-preview-content > :first-child {
+    margin-top: 0;
+  }
+
+  .footnote-preview-content > :last-child {
+    margin-bottom: 0;
+  }
+
+  .footnote-preview-content p,
+  .footnote-preview-content ul,
+  .footnote-preview-content ol,
+  .footnote-preview-content blockquote {
+    margin: 0.7rem 0;
+  }
+
+  .footnote-preview-content ul,
+  .footnote-preview-content ol {
+    padding-inline-start: 1.4rem;
+  }
+
+  .footnote-preview-content li {
+    margin: 0.35rem 0;
+  }
+
+  .footnote-preview-content a {
+    color: var(--accent);
+  }
+
+  .footnote-preview-content code {
+    background: var(--inline-code-bg);
+    padding: 0.08em 0.32em;
+    border-radius: 0.35rem;
+    font-family: var(--font-mono);
+    font-size: 0.9em;
+  }
+
+  @media (max-width: 767px) {
+    .footnote-preview-card::before {
+      content: "";
+      display: block;
+      width: 2.6rem;
+      height: 0.24rem;
+      margin: 0 auto 0.8rem;
+      border-radius: 999px;
+      background: #c7beb8;
+    }
+
+    .footnote-preview-close {
+      display: inline-flex;
+      align-items: center;
+    }
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .markdown a[data-footnote-ref]:hover,
+    .markdown a[data-footnote-ref]:focus-visible,
+    .markdown a[data-footnote-ref][data-footnote-preview-active="true"] {
+      background: #1f3047;
+      box-shadow: 0 0 0 1px #3d5677;
+    }
+
+    .footnote-preview-card {
+      border-color: #324152;
+      background: #192230;
+      box-shadow:
+        0 22px 42px #03071266,
+        0 8px 18px #03071252;
+    }
+
+    .footnote-preview-card::before {
+      background: #4b5a70;
+    }
+  }
+
+  @keyframes footnote-preview-sheet-in {
+    from {
+      opacity: 0;
+      transform: translate(-50%, calc(100% + env(safe-area-inset-bottom)));
+    }
+
+    to {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+  }
+</style>

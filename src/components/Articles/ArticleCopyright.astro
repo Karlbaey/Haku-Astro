@@ -1,0 +1,28 @@
+---
+import type { ArticleCopyrightCard } from "../../lib/copyright";
+
+interface Props {
+  card: ArticleCopyrightCard;
+}
+
+const { card } = Astro.props;
+---
+
+<aside class="article-copyright" aria-label="版权信息">
+  <p class="article-copyright-eyebrow">版权声明</p>
+  <p class="article-copyright-text">{card.summary}</p>
+  <dl class="article-copyright-list">
+    <div>
+      <dt>本文链接</dt>
+      <dd>
+        <a href={card.articleUrl}>{card.articleUrl}</a>
+      </dd>
+    </div>
+    <div>
+      <dt>许可协议</dt>
+      <dd>
+        <a href={card.licenseUrl} rel="license noopener noreferrer" target="_blank">{card.licenseName}</a>
+      </dd>
+    </div>
+  </dl>
+</aside>

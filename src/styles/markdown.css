@@ -78,6 +78,14 @@
   padding-inline-start: 1.55em;
 }
 
+.markdown ul {
+  list-style: disc;
+}
+
+.markdown ol {
+  list-style: decimal;
+}
+
 .markdown li {
   margin: 0.45em 0;
   padding-left: 0.1em;
@@ -87,6 +95,18 @@
 .markdown li > ul,
 .markdown li > ol {
   margin-top: 0.45em;
+}
+
+.markdown li > ul {
+  list-style: circle;
+}
+
+.markdown li > ol {
+  list-style: lower-alpha;
+}
+
+.markdown .footnotes ol {
+  list-style: decimal;
 }
 
 .markdown blockquote:not(.admonition) {

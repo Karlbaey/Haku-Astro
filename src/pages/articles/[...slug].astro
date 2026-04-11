@@ -8,14 +8,17 @@ import "../../styles/comments.css";
 import "katex/dist/katex.min.css";
 import { getCollection, render } from "astro:content";
 import CommentsTabs from "../../components/Articles/CommentsTabs.astro";
+import ArticleCopyright from "../../components/Articles/ArticleCopyright.astro";
 import ArticleMeta from "../../components/Meta/ArticleMeta.astro";
 import ArticleToc from "../../components/Articles/ArticleToc.astro";
+import FootnotePreview from "../../components/Articles/FootnotePreview.astro";
 import Layout from "../../layout/Layout.astro";
 import siteConfig from "../../config";
 import { createCommentsContext } from "../../lib/comments";
+import { getArticleCopyrightCard } from "../../lib/copyright";
 import { getArticleHref, getArticlePermalink, getArticlePubDate, getArticleUpdatedDate } from "../../lib/articles";
 import { getArticleDescription } from "../../lib/description";
-import { articleOgPath, createPageSeo } from "../../lib/seo";
+import { createPageSeo } from "../../lib/seo";
 
 export async function getStaticPaths() {
   const articles = (await getCollection("articles")).filter((article) => !article.data.draft);
@@ -39,6 +42,11 @@ const searchTags = article.data.tags.join(", ");
 const publishedTime = getArticlePubDate(article)?.toISOString();
 const modifiedTime = getArticleUpdatedDate(article)?.toISOString();
 const articlePath = getArticleHref(article);
+const copyrightCard = getArticleCopyrightCard({
+  siteUrl: siteConfig.siteUrl,
+  pathname: articlePath,
+  license: siteConfig.copyright,
+});
 const commentsContext = siteConfig.comments
   ? createCommentsContext(siteConfig.comments, {
       title,
@@ -50,7 +58,6 @@ const seo = createPageSeo({
   title: pageTitle,
   description: metaDescription,
   pathname: articlePath,
-  imagePath: articleOgPath(getArticlePermalink(article)),
   type: "article",
   author,
   publishedTime,
@@ -90,6 +97,8 @@ const seo = createPageSeo({
     <article class="markdown">
       <Content />
     </article>
+    <FootnotePreview />
+    {copyrightCard && <ArticleCopyright card={copyrightCard} />}
     {commentsContext && <CommentsTabs context={commentsContext} />}
   </main>
 </Layout>

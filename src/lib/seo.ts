@@ -2,12 +2,13 @@ import siteConfig from "../config.ts";
 
 export type OgType = "website" | "article";
 export type TwitterCard = "summary_large_image";
+export const DEFAULT_OG_IMAGE_PATH = "/favicon.ico";
 
 export interface PageSeoInput {
   title: string;
   description: string;
   pathname: string;
-  imagePath: string;
+  imagePath?: string;
   type?: OgType;
   author?: string;
   publishedTime?: string;
@@ -40,16 +41,12 @@ export function buildOgImageUrl(pathname: string): string {
   return `${siteConfig.siteUrl}/${cleanPath}`;
 }
 
-export function articleOgPath(slug: string): string {
-  return `/og/articles/${trimSlashes(slug)}.png`;
-}
-
 export function createPageSeo(input: PageSeoInput): PageSeo {
   return {
     title: input.title,
     description: input.description,
     canonicalUrl: buildCanonicalUrl(input.pathname),
-    ogImageUrl: buildOgImageUrl(input.imagePath),
+    ogImageUrl: buildOgImageUrl(input.imagePath ?? DEFAULT_OG_IMAGE_PATH),
     ogType: input.type ?? "website",
     twitterCard: "summary_large_image",
     author: input.author,
