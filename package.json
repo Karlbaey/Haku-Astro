@@ -10,6 +10,7 @@
     "build": "astro build && pagefind --site dist",
     "pr": "astro preview",
     "astro": "astro",
+    "newpost": "node script/newpost.mjs",
     "test": "node --experimental-strip-types --test tests/*.test.ts"
   },
   "dependencies": {
