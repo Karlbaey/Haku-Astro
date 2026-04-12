@@ -267,6 +267,77 @@ nav {
   margin-top: 3rem;
 }
 
+.pagination {
+  margin-top: 3rem;
+  text-align: center;
+}
+
+.pagination-summary {
+  margin: 0 0 0.9rem;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.pagination-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.65rem;
+}
+
+.pagination-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.6rem;
+  min-height: 2.6rem;
+  padding: 0.45rem 0.85rem;
+  border: 1px solid var(--tag-pill-border);
+  border-radius: 999px;
+  background: var(--tag-pill-bg);
+  color: var(--text);
+  text-decoration: none;
+  transition: border-color 160ms ease, background-color 160ms ease, color 160ms ease;
+}
+
+.pagination-link:hover {
+  border-color: var(--tag-pill-hover-border);
+  background: var(--tag-pill-hover-bg);
+  color: var(--tag-pill-hover-text);
+}
+
+.pagination-link--current {
+  border-color: var(--tag-pill-active-border);
+  background: var(--tag-pill-active-bg);
+  color: var(--tag-pill-active-text);
+}
+
+.pagination-link--disabled {
+  border-color: var(--tag-pill-border);
+  background: var(--tag-pill-bg);
+  color: var(--subtle);
+  cursor: not-allowed;
+}
+
+.pagination-link--disabled:hover {
+  border-color: var(--tag-pill-border);
+  background: var(--tag-pill-bg);
+  color: var(--subtle);
+}
+
+.pagination-link--arrow {
+  min-width: 4.8rem;
+}
+
+.pagination-ellipsis {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.6rem;
+  min-height: 2.6rem;
+  color: var(--muted);
+}
+
 .article-title {
   font-family: var(--font-title);
   margin: 0;

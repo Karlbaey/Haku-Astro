@@ -10,7 +10,7 @@ import rehypeKatex from "rehype-katex";
 import tailwindcss from "@tailwindcss/vite";
 import siteConfig from "./src/config";
 import { rehypeImageCaptions } from "./src/plugins/rehype-image-captions.mjs";
-import { rehypeMermaid } from "./src/plugins/rehype-mermaid.mjs";
+import { rehypeMermaidClient } from "./src/plugins/rehype-mermaid-client.mjs";
 import { remarkContainerDirectives } from "./src/plugins/remark-container-directives.mjs";
 
 // https://astro.build/config
@@ -30,6 +30,8 @@ export default defineConfig({
     remarkPlugins: [remarkDirective, remarkContainerDirectives, remarkMath],
     rehypePlugins: [
       rehypeKatex,
+      // Mermaid code blocks should be transformed before pretty-code touches them.
+      rehypeMermaidClient,
       [
         rehypePrettyCode,
         {
@@ -38,7 +40,6 @@ export default defineConfig({
         },
       ],
       rehypeImageCaptions,
-      rehypeMermaid,
     ],
   },
   vite: {

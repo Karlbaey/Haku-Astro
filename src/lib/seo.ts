@@ -2,7 +2,7 @@ import siteConfig from "../config.ts";
 
 export type OgType = "website" | "article";
 export type TwitterCard = "summary_large_image";
-export const DEFAULT_OG_IMAGE_PATH = "/favicon.ico";
+export const DEFAULT_OG_IMAGE_PATH = "/favicon.png";
 
 export interface PageSeoInput {
   title: string;

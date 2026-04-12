@@ -8,8 +8,7 @@ import siteConfig from "../config.ts";
 const OG_WIDTH = 1200;
 const OG_HEIGHT = 630;
 const PROJECT_ROOT = process.cwd();
-const FAVICON_PNG_PATH = join(PROJECT_ROOT, "public/favicon.ico");
-const FAVICON_SVG_PATH = join(PROJECT_ROOT, "public/favicon.svg");
+const FAVICON_PNG_PATH = join(PROJECT_ROOT, "public/favicon.png");
 const OG_FONT_PATH = join(PROJECT_ROOT, "src/assets/fonts/NotoSansCJKsc-Regular.otf");
 const OG_FONT_FAMILY = "Noto Sans CJK SC";
 
@@ -115,8 +114,8 @@ export async function createFaviconOgResponse() {
 }
 
 async function loadFaviconDataUrl() {
-  const faviconSvg = await readFile(FAVICON_SVG_PATH, "utf8");
-  return `data:image/svg+xml;base64,${Buffer.from(faviconSvg).toString("base64")}`;
+  const faviconPng = await readFile(FAVICON_PNG_PATH);
+  return `data:image/png;base64,${faviconPng.toString("base64")}`;
 }
 
 export function getOgFontPath(): string {

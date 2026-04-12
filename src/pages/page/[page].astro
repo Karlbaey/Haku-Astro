@@ -1,0 +1,46 @@
+---
+import "../../styles/global.css";
+import { getCollection } from "astro:content";
+import ArticleIndex from "../../components/Articles/ArticleIndex.astro";
+import Layout from "../../layout/Layout.astro";
+import siteConfig from "../../config";
+import { createPageSeo } from "../../lib/seo";
+import { getPaginationHref, getPostsPerPage, getPublishedArticles } from "../../lib/articles";
+
+export async function getStaticPaths() {
+  const articles = getPublishedArticles(await getCollection("articles"));
+  const pageSize = getPostsPerPage();
+  const totalPages = Math.ceil(articles.length / pageSize);
+
+  return Array.from({ length: Math.max(totalPages - 1, 0) }, (_, index) => {
+    const currentPage = index + 2;
+    const startIndex = (currentPage - 1) * pageSize;
+
+    return {
+      params: { page: String(currentPage) },
+      props: {
+        articles: articles.slice(startIndex, startIndex + pageSize),
+        currentPage,
+        totalPages,
+      },
+    };
+  });
+}
+
+const { articles, currentPage, totalPages } = Astro.props;
+const siteTitle = siteConfig.title;
+const siteDescription = siteConfig.description;
+const pageTitle = `第 ${currentPage} 页 | ${siteTitle}`;
+const pageDescription = `${siteDescription}，第 ${currentPage} 页，共 ${totalPages} 页`;
+const seo = createPageSeo({
+  title: pageTitle,
+  description: pageDescription,
+  pathname: getPaginationHref(currentPage),
+});
+---
+
+<Layout {...seo} lang={siteConfig.lang}>
+  <main class="page-main home-main">
+    <ArticleIndex articles={articles} currentPage={currentPage} totalPages={totalPages} />
+  </main>
+</Layout>

@@ -1,24 +1,18 @@
 ---
 import "../styles/global.css";
-import "../styles/tags.css";
 import { getCollection } from "astro:content";
-import ArticleCard from "../components/Articles/ArticleCard.astro";
-import Nav from "../components/Navigation/Nav.astro";
+import ArticleIndex from "../components/Articles/ArticleIndex.astro";
 import Layout from "../layout/Layout.astro";
 import siteConfig from "../config";
-import { getArticlePubDate } from "../lib/articles";
+import { getPostsPerPage, getPublishedArticles } from "../lib/articles";
 import { createPageSeo } from "../lib/seo";
 
-const articles = (await getCollection("articles"))
-  .filter((article) => !article.data.draft)
-  .sort((a, b) => {
-    const aTime = getArticlePubDate(a)?.getTime() ?? 0;
-    const bTime = getArticlePubDate(b)?.getTime() ?? 0;
-    return bTime - aTime;
-  });
+const allArticles = getPublishedArticles(await getCollection("articles"));
+const pageSize = getPostsPerPage();
+const articles = allArticles.slice(0, pageSize);
+const totalPages = Math.ceil(allArticles.length / pageSize);
 
 const siteTitle = siteConfig.title;
-const siteSubtitle = siteConfig.subtitle;
 const siteDescription = siteConfig.description;
 const seo = createPageSeo({
   title: siteTitle,
@@ -29,18 +23,6 @@ const seo = createPageSeo({
 
 <Layout {...seo} lang={siteConfig.lang}>
   <main class="page-main home-main">
-    <header class="site-header">
-      <div class="site-header-top">
-        <h1 class="site-title">
-          <a href="/">{siteTitle}</a>
-        </h1>
-      </div>
-      <p class="site-subtitle">{siteSubtitle}</p>
-      <Nav currentPath="/" />
-    </header>
-
-    <section class="article-list" aria-label="文章列表">
-      {articles.map((article) => <ArticleCard article={article} />)}
-    </section>
+    <ArticleIndex articles={articles} currentPage={1} totalPages={totalPages} />
   </main>
 </Layout>

@@ -1,7 +1,7 @@
 ---
 import { ClientRouter } from "astro:transitions";
 import ImageZoom from "../components/Articles/ImageZoom.astro";
-import MermaidViewer from "../components/Articles/MermaidViewer.astro";
+import MermaidImageViewer from "../components/Articles/MermaidImageViewer.astro";
 import Head from "./Head.astro";
 
 interface Props {
@@ -51,6 +51,6 @@ const {
   <body>
     <slot />
     <ImageZoom />
-    <MermaidViewer />
+    <MermaidImageViewer />
   </body>
 </html>

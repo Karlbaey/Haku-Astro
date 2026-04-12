@@ -18,7 +18,7 @@ export const siteConfig: SiteConfig = {
   friendsApplication: {
     github: {
       owner: "Karlbaey",
-      repo: "Haku",
+      repo: "Karlblogs-Comments",
     },
     issueTitlePrefix: "[友链申请]",
     issueBodyHeader: "请确认以下信息无误，我会尽快回访。",
@@ -37,7 +37,7 @@ export const siteConfig: SiteConfig = {
     font: "Noto Sans SC",
   },
   posts: {
-    perPage: 10,
+    perPage: 7,
     excerptLength: 140,
     showReadingTime: true,
   },
