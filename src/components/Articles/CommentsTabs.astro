@@ -125,6 +125,7 @@ const tabs = context.providers.map((provider) => ({
       el: mount,
       serverURL: config.waline.serverUrl,
       path: config.article.pathname,
+      turnstileKey: config.waline.turnstileKey,
       lang: config.waline.lang ?? "zh-CN",
       emoji: config.waline.emoji ?? [],
       requiredMeta: config.waline.requiredMeta ?? ["nick", "mail"],

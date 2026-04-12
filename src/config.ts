@@ -64,6 +64,7 @@ export const siteConfig: SiteConfig = {
     waline: {
       enabled: true,
       serverUrl: "https://wa.karlbaey.top",
+      turnstileKey: "0x4AAAAAACjZ2i92lseLg6_w",
       lang: "zh",
       login: "enable",
       requiredMeta: ["nick", "mail"],
