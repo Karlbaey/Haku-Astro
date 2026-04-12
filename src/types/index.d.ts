@@ -47,6 +47,7 @@ export interface SiteConfig {
     waline?: {
       enabled?: boolean;
       serverUrl: string;
+      turnstileKey?: string;
       lang?: string;
       emoji?: string[];
       requiredMeta?: Array<"nick" | "mail" | "link">;
